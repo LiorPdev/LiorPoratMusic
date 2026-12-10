@@ -38,6 +38,7 @@
     { name: "מה נשמע הבוקר", slug: "morning", genre: "בלוז", bpm: 129 },
     { name: "מה עוד צריך לקרות", slug: "what-else", genre: "רוק", bpm: 75, inShow: true },
     { name: "מחשבות", slug: "thoughts", genre: "שקט", bpm: 75 },
+    { name: "מילה שלו, מילה שלה", slug: "word", genre: "בלוז" },
     { name: "נוסע", slug: "traveler", genre: "רוק", bpm: 62 },
     { name: "נחתכתי בגילוח", slug: "shaving", genre: "גרוב", bpm: 98 },
     { name: "ניפגש שוב בקרוב", slug: "see-you", genre: "גרוב", bpm: 191, inShow: true },
