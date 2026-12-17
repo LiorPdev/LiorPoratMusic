@@ -1,5 +1,5 @@
 // Service Worker for Lior Porat Show PWA
-const CACHE_NAME = 'liorporat-show-v2.0.3';
+const CACHE_NAME = 'liorporat-show-v2.0.5';
 
 // Import central songs database
 importScripts('./songsData.js?v=2.0.3');
@@ -10,12 +10,12 @@ const CORE_ASSETS = [
   'show/',
   'show/index.html',
   'show/manifest.json',
-  'show/show.css?v=2.0.3',
+  'show/show.css?v=2.0.4',
   'styles.css?v=2.0.1',
-  'song.css?v=2.0.1',
+  'song.css?v=2.0.3',
   'songs.css?v=2.0.1',
   'songsData.js?v=2.0.3',
-  'songPage.js?v=2.0.1',
+  'songPage.js?v=2.0.5',
   'script.js?v=2.0.1',
   'Media/show/icon-192.png',
   'Media/show/icon-512.png',

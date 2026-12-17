@@ -508,8 +508,8 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     };
 
-    // מילים / אקורדים toggle
-    if (lyricsText && chordsText) {
+    // מילים / אקורדים toggle (only outside show mode; never overwrite #show)
+    if (!isShow && lyricsText && chordsText) {
       const toggle = document.createElement('div');
       toggle.className = 'view-toggle';
 
@@ -552,7 +552,7 @@ document.addEventListener('DOMContentLoaded', () => {
         ? (window.location.hash === '#chords')
         : (cfg.mode === 'chords' && Boolean(chordsText));
       updateView(initialShowChords);
-    } else {
+    } else if (!isShow) {
       const initialHash = (window.location.hash === '#chords' || (!lyricsText && chordsText))
         ? '#chords'
         : (window.location.hash || '');

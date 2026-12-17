@@ -709,7 +709,7 @@ body.show-song .toggle-btn.active {
 
 .show-menu-trigger.scrolling {
   border-color: rgba(255, 51, 68, 0.85);
-  animation: showMenuBlinkRed 1s infinite ease-in-out;
+  animation: showMenuBlinkRed 2s infinite ease-in-out;
 }
 
 .show-menu-trigger.scrolling .show-song-num {
