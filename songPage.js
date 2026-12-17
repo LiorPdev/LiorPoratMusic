@@ -1603,7 +1603,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const selfScript = document.querySelector('script[src*="songPage.js"]');
     const basePath = selfScript ? selfScript.getAttribute('src').replace(/songPage\.js.*$/, '') : '../';
     const chordScript = document.createElement('script');
-    chordScript.src = `${basePath}chordPopup.js?v=1.0.10`;
+    chordScript.src = `${basePath}chordPopup.js?v=1.0.12`;
     document.body.appendChild(chordScript);
   }
 

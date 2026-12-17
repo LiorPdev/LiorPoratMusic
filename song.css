@@ -1050,14 +1050,6 @@ body.show-song .credits {
   margin-bottom: 12px;
 }
 
-.chord-modal-title-wrap {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  min-width: 0;
-}
-
 .chord-modal-name {
   font-family: 'Assistant', 'Segoe UI', system-ui, sans-serif;
   font-size: 30px;
@@ -1065,28 +1057,6 @@ body.show-song .credits {
   color: #FFF3E2;
   line-height: 1;
   letter-spacing: 0.02em;
-}
-
-.chord-modal-notes {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-
-.chord-note-pill {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 28px;
-  height: 26px;
-  padding: 0 8px;
-  border-radius: 8px;
-  background: rgba(200, 149, 88, 0.16);
-  border: 1px solid rgba(200, 149, 88, 0.35);
-  color: #FFE4B8;
-  font-size: 13px;
-  font-weight: 700;
 }
 
 .chord-play-btn,
@@ -1154,10 +1124,13 @@ body.show-song .credits {
 .chord-modal-body {
   width: 100%;
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
 }
 
-.chord-svg {
+.chord-svg,
+.chord-piano-svg {
   width: 100%;
   height: auto;
   display: block;

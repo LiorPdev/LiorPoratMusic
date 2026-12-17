@@ -581,6 +581,108 @@
       </svg>`;
   }
 
+  // Render 2-Octave Piano Keyboard SVG (C to B x2, 14 white keys)
+  function renderPianoSVG(chord) {
+    const activeKeys = new Map(); // keyIndex (0..23) -> { label, isBass }
+    const labelBySemi = new Map();
+    chord.notes.forEach(n => {
+      const semi = NOTE_TO_SEMI[n];
+      if (semi !== undefined && !labelBySemi.has(semi)) {
+        labelBySemi.set(semi, n);
+      }
+    });
+
+    const getLabel = (semi) => labelBySemi.get(semi) || NOTE_NAMES_SHARP[semi];
+
+    if (chord.bassSemi !== null) {
+      const bassKey = chord.bassSemi;
+      activeKeys.set(bassKey, { label: chord.bassNote || getLabel(bassKey), isBass: true });
+
+      chord.intervals.forEach(iv => {
+        const semi = (chord.rootSemi + iv) % 12;
+        let k = semi;
+        if (k <= bassKey) k += 12;
+        if (k <= 23 && !activeKeys.has(k)) {
+          activeKeys.set(k, { label: getLabel(semi), isBass: false });
+        }
+      });
+    } else {
+      chord.intervals.forEach((iv, idx) => {
+        let k = chord.rootSemi + iv;
+        while (k > 23) k -= 12;
+        const semi = k % 12;
+        if (!activeKeys.has(k)) {
+          activeKeys.set(k, { label: getLabel(semi), isBass: idx === 0 });
+        }
+      });
+    }
+
+    const W = 380;
+    const H = 104;
+    const padX = 8;
+    const padY = 6;
+    const whiteW = 26; // 14 * 26 = 364; 364 + 16 = 380
+    const whiteH = 92;
+    const blackW = 16;
+    const blackH = 56;
+
+    const WHITE_SEMIS = [0, 2, 4, 5, 7, 9, 11];
+    const BLACK_AFTER_WHITE = [
+      { whiteOffset: 0, semi: 1 },
+      { whiteOffset: 1, semi: 3 },
+      { whiteOffset: 3, semi: 6 },
+      { whiteOffset: 4, semi: 8 },
+      { whiteOffset: 5, semi: 10 }
+    ];
+
+    let whiteSvg = '';
+    let blackSvg = '';
+
+    for (let oct = 0; oct < 2; oct++) {
+      // White keys
+      WHITE_SEMIS.forEach((semi, wi) => {
+        const keyIdx = oct * 12 + semi;
+        const x = padX + (oct * 7 + wi) * whiteW;
+        const active = activeKeys.get(keyIdx);
+        const fill = active ? (active.isBass ? '#D95D24' : '#E86A33') : 'url(#whiteKeyGrad)';
+        whiteSvg += `<rect x="${x}" y="${padY}" width="${whiteW - 1}" height="${whiteH}" rx="3" fill="${fill}" stroke="#231c1a" stroke-width="1"/>`;
+        if (active) {
+          whiteSvg += `<text x="${x + (whiteW - 1) / 2}" y="${padY + whiteH - 10}" fill="#FFFFFF" font-size="11.5" font-weight="800" font-family="Assistant, system-ui, sans-serif" text-anchor="middle">${active.label}</text>`;
+        }
+      });
+
+      // Black keys
+      BLACK_AFTER_WHITE.forEach(({ whiteOffset, semi }) => {
+        const keyIdx = oct * 12 + semi;
+        const x = padX + (oct * 7 + whiteOffset + 1) * whiteW - blackW / 2 - 0.5;
+        const active = activeKeys.get(keyIdx);
+        const fill = active ? (active.isBass ? '#D95D24' : '#E86A33') : 'url(#blackKeyGrad)';
+        const stroke = active ? '#FFF3E2' : '#09070a';
+        blackSvg += `<rect x="${x}" y="${padY}" width="${blackW}" height="${blackH}" rx="2.5" fill="${fill}" stroke="${stroke}" stroke-width="${active ? '1.3' : '1'}"/>`;
+        if (active) {
+          blackSvg += `<text x="${x + blackW / 2}" y="${padY + blackH - 8}" fill="#FFFFFF" font-size="9.5" font-weight="800" font-family="Assistant, system-ui, sans-serif" text-anchor="middle">${active.label}</text>`;
+        }
+      });
+    }
+
+    return `
+      <svg class="chord-piano-svg" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="אקורד ${chord.display} בפסנתר">
+        <defs>
+          <linearGradient id="whiteKeyGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#f7f2e8"/>
+            <stop offset="100%" stop-color="#dfd5c5"/>
+          </linearGradient>
+          <linearGradient id="blackKeyGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#2c262b"/>
+            <stop offset="100%" stop-color="#120f14"/>
+          </linearGradient>
+        </defs>
+        <rect x="4" y="2" width="${W - 8}" height="${H - 4}" rx="6" fill="#0d0a0f" stroke="rgba(200,149,88,0.28)" stroke-width="1"/>
+        ${whiteSvg}
+        ${blackSvg}
+      </svg>`;
+  }
+
   // Web Audio API Real Acoustic Guitar Samples (FluidR3_GM Steel Guitar) + offline fallback
   const SAMPLE_BASE_URL = 'https://cdn.jsdelivr.net/gh/gleitz/midi-js-soundfonts@gh-pages/FluidR3_GM/acoustic_guitar_steel-mp3/';
   const SAMPLE_NOTE_NAMES = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
@@ -736,10 +838,7 @@
     overlayEl.innerHTML = `
       <div class="chord-modal-card" role="dialog" aria-modal="true" aria-labelledby="chordModalTitle" dir="ltr">
         <div class="chord-modal-header">
-          <div class="chord-modal-title-wrap">
-            <span class="chord-modal-name" id="chordModalTitle"></span>
-            <div class="chord-modal-notes" id="chordModalNotes"></div>
-          </div>
+          <span class="chord-modal-name" id="chordModalTitle"></span>
           <button type="button" class="chord-play-btn" id="chordPlayBtn" aria-label="השמע אקורד" title="השמע אקורד">
             <i class="fa-solid fa-volume-high"></i>
           </button>
@@ -778,12 +877,10 @@
   function renderActiveChord(chord) {
     currentChord = chord;
     const nameEl = overlayEl.querySelector('#chordModalTitle');
-    const notesEl = overlayEl.querySelector('#chordModalNotes');
     const bodyEl = overlayEl.querySelector('#chordModalBody');
 
     nameEl.textContent = chord.display;
-    notesEl.innerHTML = chord.notes.map(n => `<span class="chord-note-pill">${n}</span>`).join('');
-    bodyEl.innerHTML = renderFretboardSVG(chord);
+    bodyEl.innerHTML = renderFretboardSVG(chord) + renderPianoSVG(chord);
     preloadChordSamples(chord);
   }
 
