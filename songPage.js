@@ -77,8 +77,13 @@ document.addEventListener('DOMContentLoaded', () => {
       cfg.hideFooter ||
       (window.location.pathname.replace(/\\/g, '/').toLowerCase().includes('/show/') && urlParams.has('song'))
     );
+    const isShowChords = Boolean(
+      window.SHOW_CHORDS_MODE ||
+      window.location.pathname.replace(/\\/g, '/').toLowerCase().endsWith('/show/chords.html')
+    );
     if (isShow) {
       document.body.classList.add('show-song');
+      document.body.classList.toggle('show-chords-mode', isShowChords);
       try {
         const saved = JSON.parse(localStorage.getItem('stage_colors') || '{}');
         if (saved.verse) document.documentElement.style.setProperty('--show-text-color', saved.verse);
@@ -136,15 +141,19 @@ document.addEventListener('DOMContentLoaded', () => {
     spanTitle.textContent = title;
     h1.appendChild(spanTitle);
 
-    // Read 3 distinct parts: 1. lyrics (clean), 2. chords, 3. show (stage live version)
+    // Read 4 distinct parts: 1. lyrics (clean), 2. chords, 3. show (singer stage), 4. show-chords (band stage)
     const lyricsNode = document.getElementById('lyrics');
     const chordsNode = document.getElementById('chords');
     const showNode = document.getElementById('show');
+    const showChordsNode = document.getElementById('show-chords');
     let lyricsText = lyricsNode ? lyricsNode.textContent.trim() : '';
     let chordsText = chordsNode ? chordsNode.textContent.trim() : '';
     let showText = showNode ? showNode.textContent.trim() : '';
+    let showChordsText = showChordsNode ? showChordsNode.textContent.trim() : '';
 
-    const activeShowText = showText || (cfg.mode === 'chords' ? chordsText : (lyricsText || chordsText));
+    const activeShowText = isShowChords
+      ? (showChordsText || chordsText || showText || lyricsText)
+      : (showText || (cfg.mode === 'chords' ? chordsText : (lyricsText || chordsText)));
 
     const highlightChords = (text) => {
       const rawLines = text.split('\n');
@@ -317,14 +326,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
       let targetPx = 50 * (availableWidth / measurerWidth);
 
-      // Fine-tune against actual pre rendering (compensates for fixed letter-spacing, kerning & subpixel rounding)
-      pre.style.setProperty('font-size', `${Math.round(targetPx * 10) / 10}px`, 'important');
+      // Fine-tune against actual pre rendering (converges even with fixed-px margins/subpixel rounding)
       const oldWs = pre.style.whiteSpace;
       pre.style.setProperty('white-space', 'pre', 'important');
-
-      const actualTextWidth = pre.scrollWidth - paddingLeft - paddingRight;
-      if (actualTextWidth > availableWidth) {
-        targetPx = targetPx * (availableWidth / actualTextWidth);
+      for (let iter = 0; iter < 3; iter++) {
+        pre.style.setProperty('font-size', `${Math.floor(targetPx * 10) / 10}px`, 'important');
+        const actualTextWidth = pre.scrollWidth - paddingLeft - paddingRight;
+        if (actualTextWidth > availableWidth - 4) {
+          targetPx = targetPx * ((availableWidth - 6) / actualTextWidth);
+        } else {
+          break;
+        }
       }
       pre.style.whiteSpace = oldWs;
 
@@ -826,9 +838,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
       // ── Fixed Top-Left Red Exit Button (X) to Return to Songs List ──
       const isInsideShowPath = window.location.pathname.replace(/\\/g, '/').toLowerCase().includes('/show/');
+      const showListHref = isShowChords ? 'chords.html' : './';
       const exitBtn = document.createElement('a');
       showExitBtn = exitBtn;
-      exitBtn.href = isInsideShowPath ? './' : '../show/index.html';
+      exitBtn.href = isInsideShowPath ? showListHref : '../show/index.html';
       exitBtn.className = 'show-exit-btn';
       exitBtn.setAttribute('aria-label', 'חזרה לרשימת השירים');
       exitBtn.title = 'חזרה לרשימת השירים';
@@ -942,7 +955,7 @@ document.addEventListener('DOMContentLoaded', () => {
       // Return to show songs list
       const isInsideShow = window.location.pathname.replace(/\\/g, '/').toLowerCase().includes('/show/');
       const listBtn = document.createElement('a');
-      listBtn.href = isInsideShow ? './' : '../show/index.html';
+      listBtn.href = isInsideShow ? showListHref : '../show/index.html';
       listBtn.className = 'show-menu-list-btn';
       listBtn.innerHTML = '<i class="fa-solid fa-list-ul"></i> <span>רשימת השירים</span>';
       listBtn.addEventListener('click', (e) => {
@@ -1389,13 +1402,15 @@ document.addEventListener('DOMContentLoaded', () => {
       });
       window.SONG = newConfig;
 
-      // 3. Extract lyrics, chords, and show scripts
+      // 3. Extract lyrics, chords, show, and show-chords scripts
       const newLyrics = doc.getElementById('lyrics');
       const newChords = doc.getElementById('chords');
       const newShow = doc.getElementById('show');
+      const newShowChords = doc.getElementById('show-chords');
       let curLyrics = document.getElementById('lyrics');
       let curChords = document.getElementById('chords');
       let curShow = document.getElementById('show');
+      let curShowChords = document.getElementById('show-chords');
       const mainWrap = document.querySelector('main.wrap') || document.body;
       if (!curLyrics) {
         curLyrics = document.createElement('script');
@@ -1415,9 +1430,16 @@ document.addEventListener('DOMContentLoaded', () => {
         curShow.id = 'show';
         mainWrap.appendChild(curShow);
       }
+      if (!curShowChords) {
+        curShowChords = document.createElement('script');
+        curShowChords.type = 'text/plain';
+        curShowChords.id = 'show-chords';
+        mainWrap.appendChild(curShowChords);
+      }
       curLyrics.textContent = newLyrics ? newLyrics.textContent : '';
       curChords.textContent = newChords ? newChords.textContent : '';
       curShow.textContent = newShow ? newShow.textContent : '';
+      curShowChords.textContent = newShowChords ? newShowChords.textContent : '';
 
       // 4. Scroll to top
       window.scrollTo(0, 0);
@@ -1581,7 +1603,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const selfScript = document.querySelector('script[src*="songPage.js"]');
     const basePath = selfScript ? selfScript.getAttribute('src').replace(/songPage\.js.*$/, '') : '../';
     const chordScript = document.createElement('script');
-    chordScript.src = `${basePath}chordPopup.js?v=1.0.7`;
+    chordScript.src = `${basePath}chordPopup.js?v=1.0.10`;
     document.body.appendChild(chordScript);
   }
 

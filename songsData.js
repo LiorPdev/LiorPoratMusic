@@ -9,7 +9,7 @@
     { name: "אסיר 1376", slug: "1376", genre: "שקט", bpm: 123, inShow: true },
     { name: "בארץ דמיונית", slug: "land", genre: "שקט", bpm: 81 },
     { name: "בוקר טוב לך שמש", slug: "sun", genre: "רוק", bpm: 103 },
-    { name: "בלוז לחילוני", slug: "secular", genre: "בלוז", bpm: 115, inShow: true },
+    { name: "בלוז לחילוני", slug: "hiloni", genre: "בלוז", bpm: 115, inShow: true },
     { name: "בלוז לנפטר", slug: "deceased", genre: "בלוז", bpm: 89, inShow: true },
     { name: "בלוז לשבת", slug: "shabbat", genre: "בלוז", bpm: 70 },
     { name: "בלוז לשירלי", slug: "shirley", genre: "בלוז", bpm: 56 },
@@ -34,7 +34,7 @@
     { name: "לאון השען", slug: "leon", genre: "בלוז", bpm: 71, inShow: true },
     { name: "להיות ישראלי", slug: "israeli", genre: "רוק", bpm: 96, inShow: true },
     { name: "לו ראית אותי הערב", slug: "saw-me", genre: "רוק", bpm: 115 },
-    { name: "מדריך געגוע", slug: "guide", genre: "שקט", bpm: 68, inShow: true },
+    { name: "מדריך געגוע", slug: "gaagua", genre: "שקט", bpm: 68, inShow: true },
     { name: "מה נשמע הבוקר", slug: "morning", genre: "בלוז", bpm: 129 },
     { name: "מה עוד צריך לקרות", slug: "what-else", genre: "רוק", bpm: 75 },
     { name: "מחשבות", slug: "thoughts", genre: "שקט", bpm: 75 },
@@ -57,9 +57,9 @@
     { name: "תקשיב אחי", slug: "brother", genre: "שקט", bpm: 148 },
 
     // שירי קאבר למופע (לא נכתבו ע"י ליאור)
-    { name: "בדד", slug: "boded", inShow: true, isCover: true },
+    { name: "בדד", slug: "badad", inShow: true, isCover: true },
     { name: "לוח וגיר", slug: "board", inShow: true, isCover: true },
-    { name: "ערב אבוד", slug: "evening", inShow: true, isCover: true },
+    { name: "ערב אבוד", slug: "erev", inShow: true, isCover: true },
     { name: "צל עץ תמר", slug: "tree", inShow: true, isCover: true },
     { name: "שלל שרב", slug: "sharav", isCover: true }
   ];
@@ -67,12 +67,12 @@
   // סדר השירים בהופעה (לפי slug)
   const SHOW_ORDER = [
     "stressed",  // 1. כל כך לחוץ
-    "secular",   // 2. בלוז לחילוני
-    "boded",     // 3. בדד
+    "hiloni",    // 2. בלוז לחילוני
+    "badad",     // 3. בדד
     "israeli",   // 4. להיות ישראלי
     "rosh",      // 5. תופסים ראש קטן
-    "evening",   // 6. ערב אבוד
-    "guide",     // 7. מדריך געגוע
+    "erev",      // 6. ערב אבוד
+    "gaagua",    // 7. מדריך געגוע
     "leon",      // 8. לאון השען
     "tree",      // 9. צל עץ תמר
     "red",       // 10. תקוע באדום

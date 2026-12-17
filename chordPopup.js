@@ -116,13 +116,13 @@
     // Diminished / Dim7 / Half-dim
     'Bdim':     { frets: ['x', 2, 3, 4, 3, 'x'], fingers: [0, 1, 2, 4, 3, 0] },
     'Bdim7':    { frets: ['x', 2, 0, 1, 0, 1], fingers: [0, 3, 0, 1, 0, 2] },
-    'C#dim7':   { frets: ['x', 4, 2, 3, 2, 'x'], fingers: [0, 3, 1, 2, 1, 0] },
-    'Dbdim7':   { frets: ['x', 4, 2, 3, 2, 'x'], fingers: [0, 3, 1, 2, 1, 0] },
+    'C#dim7':   { frets: ['x', 'x', 2, 3, 2, 3], fingers: [0, 0, 1, 3, 2, 4] },
+    'Dbdim7':   { frets: ['x', 'x', 2, 3, 2, 3], fingers: [0, 0, 1, 3, 2, 4] },
     'D#dim7':   { frets: ['x', 'x', 1, 2, 1, 2], fingers: [0, 0, 1, 3, 2, 4] },
     'Ebdim7':   { frets: ['x', 'x', 1, 2, 1, 2], fingers: [0, 0, 1, 3, 2, 4] },
     'Edim7':    { frets: [0, 1, 2, 0, 2, 0], fingers: [0, 1, 2, 0, 3, 0] },
     'Bm7b5':    { frets: ['x', 2, 3, 2, 3, 'x'], fingers: [0, 1, 3, 2, 4, 0] },
-    'Bm7b5/11': { frets: ['x', 2, 0, 2, 3, 0], fingers: [0, 1, 0, 2, 3, 0] },
+    'Bm7b5/11': { frets: ['x', 2, 3, 2, 3, 0], fingers: [0, 1, 3, 2, 4, 0] },
 
     // Add9 / 6 / 9
     'Cadd9': { frets: ['x', 3, 2, 0, 3, 0], fingers: [0, 2, 1, 0, 3, 0] },

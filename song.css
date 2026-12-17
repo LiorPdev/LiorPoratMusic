@@ -583,6 +583,26 @@ body.show-song .chord {
   text-shadow: 0 0 2px rgba(255, 255, 255, 0.6);
 }
 
+/* Band Chords Show Mode: smaller calmer lyrics, prominent larger chords */
+body.show-song.show-chords-mode pre {
+  font-weight: 600 !important;
+  line-height: 1.75 !important;
+  letter-spacing: 0.3px;
+}
+
+body.show-song.show-chords-mode .chord {
+  font-size: 1.45em !important;
+  font-weight: 900 !important;
+  margin: 0 0.14em;
+  padding: 0 0.08em;
+  text-shadow: 0 0 4px rgba(255, 255, 255, 0.75);
+}
+
+body.show-song.show-chords-mode .chords-line {
+  font-size: 1.1em !important;
+  margin: 0.25em 0;
+}
+
 body.show-song .chorus {
   color: var(--show-chorus-color, #24FF00) !important;
   text-shadow: 0 0 2px var(--show-chorus-glow, rgba(36, 255, 0, 0.6));
