@@ -1,6 +1,7 @@
 html,
 body {
   height: 100%;
+  height: 100dvh;
   margin: 0;
   padding: 0;
   box-sizing: border-box;
@@ -13,7 +14,7 @@ body {
   padding: 0 !important;
   display: flex;
   flex-direction: column;
-  height: 100%;
+  min-height: 0 !important;
   max-height: 100dvh;
   overflow: hidden;
 }
@@ -62,6 +63,8 @@ body.show-song #songView {
   left: auto !important;
   right: auto !important;
   width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
   flex: 0 0 auto !important;
   padding-top: env(safe-area-inset-top, 0px) !important;
   padding-left: env(safe-area-inset-left, 0px) !important;
@@ -76,12 +79,12 @@ body.show-song #songView {
 
 #showListTopbar .topbar-inner {
   max-width: 100%;
-  height: 52px;
+  height: 44px !important;
   margin: 0;
-  padding: 0 16px;
+  padding: 0 12px !important;
   box-sizing: border-box;
   display: flex;
-  align-items: center;
+  align-items: center !important;
   justify-content: space-between;
 }
 
@@ -233,6 +236,7 @@ body.show-song #songView {
 @media (max-width: 480px) {
   .songs {
     padding: 6px 8px;
+    padding-bottom: max(6px, env(safe-area-inset-bottom, 0px));
     gap: 6px;
   }
 
@@ -252,25 +256,23 @@ body.show-song #songView {
 .settings-btn {
   width: 38px;
   height: 38px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: transparent;
+  border: none;
   color: #ffffff;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  font-size: 17px;
+  font-size: 20px;
   line-height: 1;
   padding: 0;
-  transition: background 0.2s, border-color 0.2s, transform 0.2s, color 0.2s;
+  opacity: 0.85;
+  transition: opacity 0.2s, transform 0.2s;
 }
 
 .settings-btn:hover {
-  background: rgba(255, 255, 255, 0.2);
-  border-color: #ffffff;
-  color: #ffffff;
-  transform: scale(1.08) rotate(30deg);
+  opacity: 1;
+  transform: scale(1.1) rotate(30deg);
 }
 
 /* ── Settings Modal ── */

@@ -263,6 +263,19 @@ pre ::selection,
   unicode-bidi: isolate;
   display: inline-block;
   direction: ltr;
+  cursor: pointer;
+  border-radius: 5px;
+  padding: 0 2px;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+body:not(.show-song) .chord:hover {
+  color: #7DD3FC;
+  background: rgba(56, 189, 248, 0.16);
+}
+
+body.show-song .chord:hover {
+  background: rgba(255, 255, 255, 0.14);
 }
 
 .chords-line {
@@ -597,21 +610,6 @@ body.show-song .scroll-pause-marker {
   opacity: 0.85;
 }
 
-body.show-song .view-toggle {
-  border-color: #333333 !important;
-  background: #111111 !important;
-}
-
-body.show-song .toggle-btn {
-  color: #777777 !important;
-  font-weight: 600 !important;
-}
-
-body.show-song .toggle-btn.active {
-  color: #ffffff !important;
-  font-weight: 700 !important;
-}
-
 
 /* ── Show Mode Exit Button (Top-Left White X) ── */
 .show-exit-btn {
@@ -896,60 +894,6 @@ body.show-song .toggle-btn.active {
   transform: scale(0.95);
 }
 
-.show-menu-nav-grid {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.show-menu-nav-btn {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 16px 22px;
-  border-radius: 16px;
-  text-decoration: none;
-  font-size: 17px;
-  transition: all 0.2s;
-  user-select: none;
-}
-
-.show-menu-next-btn {
-  background: rgba(0, 255, 136, 0.16);
-  border: 1.5px solid rgba(0, 255, 136, 0.55);
-  color: #00ff88;
-  font-size: 18px;
-  font-weight: 700;
-}
-
-.show-menu-next-btn:hover {
-  background: rgba(0, 255, 136, 0.28);
-  border-color: #00ff88;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 16px rgba(0, 255, 136, 0.25);
-}
-
-.show-menu-prev-btn {
-  background: #1c1f2c;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  color: #b0b6c6;
-  font-size: 16px;
-}
-
-.show-menu-prev-btn:hover {
-  background: #272b3c;
-  color: #ffffff;
-  border-color: rgba(255, 255, 255, 0.3);
-}
-
-.show-menu-end-notice {
-  font-size: 15px;
-  color: #656b80;
-  text-align: center;
-  padding: 12px;
-  font-weight: 600;
-}
-
 .show-menu-list-btn {
   display: flex;
   align-items: center;
@@ -974,30 +918,6 @@ body.show-song .toggle-btn.active {
   border-color: rgba(255, 255, 255, 0.3);
   color: #ffffff;
   transform: translateY(-1px);
-}
-
-.show-menu-nav-large-btn {
-  flex: 1;
-  min-height: 58px;
-  padding: 14px 16px;
-  font-size: 18px;
-  font-weight: 700;
-  color: #ffffff;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1.5px solid rgba(255, 255, 255, 0.18);
-  border-radius: 16px;
-  gap: 12px;
-  cursor: pointer;
-}
-
-.show-menu-nav-large-btn:hover {
-  background: rgba(255, 255, 255, 0.16);
-  border-color: rgba(255, 255, 255, 0.35);
-  color: #00ff88;
-}
-
-.show-menu-nav-large-btn i {
-  font-size: 18px;
 }
 
 /* Karaoke-style Center Countdown / GO Display */
@@ -1061,6 +981,166 @@ body.show-song .credits {
     padding-right: max(4px, env(safe-area-inset-right, 0px)) !important;
     padding-left: max(4px, env(safe-area-inset-left, 0px)) !important;
   }
+}
+
+/* ── Interactive Guitar Chord Popup Modal (Regular Mode) ─────────────────── */
+.chord-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  background: rgba(8, 6, 12, 0.78);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.chord-modal-overlay.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.chord-modal-card {
+  width: 100%;
+  max-width: 420px;
+  background: linear-gradient(160deg, #1b151a 0%, #120f16 100%);
+  border: 1.5px solid var(--gold-border);
+  border-radius: 20px;
+  padding: 18px 20px 14px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85), 0 0 24px rgba(200, 149, 88, 0.15);
+  transform: scale(0.93) translateY(8px);
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  box-sizing: border-box;
+}
+
+.chord-modal-overlay.open .chord-modal-card {
+  transform: scale(1) translateY(0);
+}
+
+.chord-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.chord-modal-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.chord-modal-name {
+  font-family: 'Assistant', 'Segoe UI', system-ui, sans-serif;
+  font-size: 30px;
+  font-weight: 800;
+  color: #FFF3E2;
+  line-height: 1;
+  letter-spacing: 0.02em;
+}
+
+.chord-modal-notes {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.chord-note-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 8px;
+  background: rgba(200, 149, 88, 0.16);
+  border: 1px solid rgba(200, 149, 88, 0.35);
+  color: #FFE4B8;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.chord-play-btn,
+.chord-close-btn {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--gold-border);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--gold-light);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  padding: 0;
+}
+
+.chord-play-btn {
+  font-size: 15px;
+}
+
+.chord-close-btn {
+  font-size: 24px;
+  line-height: 1;
+}
+
+.chord-play-btn:hover,
+.chord-play-btn.playing,
+.chord-close-btn:hover {
+  background: rgba(200, 149, 88, 0.25);
+  border-color: var(--gold-light);
+  color: #FFFFFF;
+  transform: scale(1.08);
+}
+
+.chord-modal-tabs {
+  display: none;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.chord-tab-btn {
+  padding: 4px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(200, 149, 88, 0.3);
+  background: rgba(255, 255, 255, 0.05);
+  color: #d6cbbd;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.chord-tab-btn.active,
+.chord-tab-btn:hover {
+  background: rgba(200, 149, 88, 0.28);
+  border-color: var(--gold-light);
+  color: #FFFFFF;
+}
+
+.chord-modal-body {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.chord-svg {
+  width: 100%;
+  height: auto;
+  display: block;
 }
 
 @media print {

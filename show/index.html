@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>שירים להופעה – ליאור פורת</title>
+  <title>הופעה – ליאור פורת</title>
   <meta name="description" content="רשימת שירים ומילים להופעה - ליאור פורת">
   <link rel="canonical" href="https://liorporat.com/show/">
   <meta name="robots" content="index, follow">
@@ -38,7 +38,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="שירים להופעה" />
+  <meta name="apple-mobile-web-app-title" content="הופעה" />
 
   <!-- Google Fonts for Stage Text -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -47,9 +47,9 @@
     rel="stylesheet" />
 
   <link rel="stylesheet" href="../styles.css?v=2.0.2" />
-  <link rel="stylesheet" href="../song.css?v=2.0.3" />
+  <link rel="stylesheet" href="../song.css?v=2.0.14" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
-  <link rel="stylesheet" href="show.css?v=2.0.4" />
+  <link rel="stylesheet" href="show.css?v=2.0.11" />
 </head>
 
 <body>
@@ -59,7 +59,7 @@
         <button id="showSettingsBtn" class="settings-btn" aria-label="הגדרות צבעי הופעה" title="הגדרות צבעי הופעה">
           <i class="fa-solid fa-gear"></i>
         </button>
-        <h2 class="songs-title">שירים להופעה</h2>
+        <h2 class="songs-title">הופעה</h2>
       </div>
       <a href="../index.html" class="close-btn" aria-label="חזרה"><i class="fa-solid fa-xmark"></i></a>
     </div>
@@ -68,7 +68,7 @@
   <main class="wrap" id="songView"></main>
 
   <script src="../songsData.js?v=2.0.3"></script>
-  <script src="../songPage.js?v=2.0.5"></script>
+  <script src="../songPage.js?v=2.0.19"></script>
   <script>
     const songs = typeof getShowSongs === 'function' ? getShowSongs() : [];
 
@@ -145,7 +145,7 @@
       document.body.classList.remove('show-song');
       document.documentElement.classList.remove('show-song-root');
 
-      document.title = 'שירים להופעה – ליאור פורת';
+      document.title = 'הופעה – ליאור פורת';
       fitSongFontSize();
     }
     window.closeShowSongInPlace = closeShowSongInPlace;

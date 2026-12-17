@@ -62,7 +62,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const main = document.querySelector('main.wrap') || document.body;
 
     const cfg = window.SONG || {};
-    const title = document.title.trim();
+    const title = (cfg.name || document.title).replace(/\s*[–-]\s*שירים להופעה\s*$/, '').trim();
     const urls = {
       spotify: cfg.spotifyId ? `https://open.spotify.com/track/${cfg.spotifyId}` : null,
       apple: cfg.appleId ? `https://music.apple.com/us/song/${cfg.appleId}` : null,
@@ -937,34 +937,6 @@ document.addEventListener('DOMContentLoaded', () => {
             ? `?song=${encodeURIComponent(lastSlug)}`
             : `${encodeURIComponent(lastSong.file || lastSong.name)}.html${showParam}`;
         }
-
-        // Add Next / Prev navigation row in show menu
-        const navGroup = document.createElement('div');
-        navGroup.style.cssText = 'display:flex;gap:12px;width:100%;';
-
-        const prevBtn = document.createElement('button');
-        prevBtn.type = 'button';
-        prevBtn.className = 'show-menu-list-btn show-menu-nav-large-btn';
-        prevBtn.innerHTML = '<i class="fa-solid fa-arrow-right"></i> <span>שיר קודם</span>';
-        prevBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          closeMenu();
-          goToPrevSong();
-        });
-
-        const nextBtn = document.createElement('button');
-        nextBtn.type = 'button';
-        nextBtn.className = 'show-menu-list-btn show-menu-nav-large-btn';
-        nextBtn.innerHTML = '<span>שיר הבא</span> <i class="fa-solid fa-arrow-left"></i>';
-        nextBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          closeMenu();
-          goToNextSong();
-        });
-
-        navGroup.appendChild(prevBtn);
-        navGroup.appendChild(nextBtn);
-        menuCard.appendChild(navGroup);
       }
 
       // Return to show songs list
@@ -1398,7 +1370,7 @@ document.addEventListener('DOMContentLoaded', () => {
       // 1. Update Title and History URL
       const newTitle = doc.title ? doc.title.trim() : '';
       if (newTitle) {
-        document.title = isShowContext ? `${newTitle} – שירים להופעה` : newTitle;
+        document.title = newTitle;
       }
       window.history.pushState({ url }, '', url);
 
@@ -1537,13 +1509,18 @@ document.addEventListener('DOMContentLoaded', () => {
     // Check if menus or modals are open
     if (document.querySelector('.show-menu-overlay.open')) return;
     if (document.querySelector('.settings-modal-overlay.active')) return;
+    if (document.querySelector('.chord-modal-overlay.open')) return;
+
+    // Clicking a chord opens the chord diagram instead of toggling scroll
+    if (e.target.closest('.chord')) return;
 
     // Check if clicked element or its parent is interactive
     const interactive = e.target.closest(
       'button, a, input, select, textarea, label, ' +
       '.show-menu-trigger, .show-exit-btn, .show-menu-overlay, .show-menu-card, ' +
-      '.settings-modal, .settings-modal-overlay, .song-topbar, #showListTopbar, ' +
-      '.pedal-focus-prompt-card, .color-swatches, .swatch-btn, .custom-picker-btn, ' +
+      '.settings-modal, .settings-modal-overlay, .chord-modal-overlay, .chord-modal-card, ' +
+      '.song-topbar, #showListTopbar, ' +
+      '.color-swatches, .swatch-btn, .custom-picker-btn, ' +
       '.speed-btn, .speed-badge, .view-toggle'
     );
     if (interactive) return;
@@ -1599,23 +1576,26 @@ document.addEventListener('DOMContentLoaded', () => {
     window.location.pathname.replace(/\\/g, '/').toLowerCase().includes('/show/')
   );
 
-  let pedalFocusSink = null;
-  let focusPrompt = null;
-  let initialTouchDone = false;
-
-  function dismissFocusPrompt() {
-    if (!focusPrompt || initialTouchDone) return;
-    initialTouchDone = true;
-    focusPrompt.style.opacity = '0';
-    const card = focusPrompt.querySelector('.pedal-focus-prompt-card');
-    if (card) card.style.transform = 'scale(0.92)';
-    setTimeout(() => {
-      if (focusPrompt) {
-        focusPrompt.remove();
-        focusPrompt = null;
-      }
-    }, 280);
+  // ── Interactive Chord Diagram Popup (regular & show modes) ────────────────
+  if (typeof window.ChordPopup === 'undefined' && !document.querySelector('script[src*="chordPopup.js"]')) {
+    const selfScript = document.querySelector('script[src*="songPage.js"]');
+    const basePath = selfScript ? selfScript.getAttribute('src').replace(/songPage\.js.*$/, '') : '../';
+    const chordScript = document.createElement('script');
+    chordScript.src = `${basePath}chordPopup.js?v=1.0.7`;
+    document.body.appendChild(chordScript);
   }
+
+  document.addEventListener('click', (e) => {
+    const chordEl = e.target.closest('b.chord');
+    if (!chordEl) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (window.ChordPopup && typeof window.ChordPopup.open === 'function') {
+      window.ChordPopup.open(chordEl.textContent);
+    }
+  });
+
+  let pedalFocusSink = null;
 
   // Debug logging disabled in production
   function logDebug() { }
@@ -1659,7 +1639,6 @@ document.addEventListener('DOMContentLoaded', () => {
       document.addEventListener(evt, (e) => {
         if (e.target && e.target.tagName === 'INPUT' && e.target !== pedalFocusSink) return;
         ensurePedalFocus();
-        dismissFocusPrompt();
       }, { capture: true, passive: true });
     });
 
