@@ -125,20 +125,20 @@ body.show-song #songView {
   padding-right: max(clamp(6px, 1vw, 12px), env(safe-area-inset-right, 0px));
   box-sizing: border-box;
   display: grid;
-  gap: clamp(2px, 0.35vh, 6px);
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  grid-template-rows: repeat(7, minmax(0, 1fr));
+  gap: clamp(6px, 1vh, 12px);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(4, minmax(0, 1fr));
   overflow: hidden;
 }
 
-/* Portrait / vertical screens: 2 columns x 17 rows (for all 33 songs equally) */
+/* Portrait / vertical screens: 2 columns x 8 rows (for all 16 show songs equally) */
 @media (max-aspect-ratio: 1/1) {
   .songs {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: repeat(17, minmax(0, 1fr));
-    padding: clamp(2px, 0.3vh, 5px) clamp(5px, 0.7vw, 8px);
-    padding-bottom: max(clamp(2px, 0.3vh, 5px), env(safe-area-inset-bottom, 0px));
-    gap: clamp(2px, 0.28vh, 5px);
+    grid-template-rows: repeat(8, minmax(0, 1fr));
+    padding: clamp(5px, 0.8vh, 10px) clamp(6px, 1vw, 10px);
+    padding-bottom: max(clamp(5px, 0.8vh, 10px), env(safe-area-inset-bottom, 0px));
+    gap: clamp(5px, 0.8vh, 10px);
   }
 }
 
