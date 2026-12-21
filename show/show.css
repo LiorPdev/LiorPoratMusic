@@ -34,6 +34,7 @@ body.show-song {
 
 html.show-song-root {
   overflow-y: auto !important;
+  overscroll-behavior-y: none;
 }
 
 body.show-song {

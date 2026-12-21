@@ -1398,9 +1398,26 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   } // end buildSongContent
 
+  let isNavigatingSong = false;
+
+  function getSlideTarget() {
+    return document.getElementById('songView') || document.querySelector('main.wrap');
+  }
+
+  function resetSlideStyles(el) {
+    if (!el) return;
+    el.style.transition = '';
+    el.style.transform = '';
+    el.style.opacity = '';
+    el.style.willChange = '';
+  }
+
   // ── In-Place Dynamic Song Navigation (SPA) ─────────────────────────────────
-  async function navigateToSong(url) {
-    if (!url) return;
+  async function navigateToSong(url, slideDir = 0, slideAxis = 'x') {
+    if (!url || isNavigatingSong) return;
+    isNavigatingSong = true;
+    const slideTarget = slideDir ? getSlideTarget() : null;
+    const fn = slideAxis === 'y' ? 'translateY' : 'translateX';
     try {
       if (typeof cancelAutoNext === 'function') cancelAutoNext();
       if (typeof removeGoBanner === 'function') removeGoBanner();
@@ -1416,7 +1433,17 @@ document.addEventListener('DOMContentLoaded', () => {
         fetchUrl = `../content/${encodeURIComponent(slug)}.html`;
       }
 
-      const resp = await fetch(fetchUrl);
+      // Slide current song out smoothly in parallel with fetching next/prev song
+      let slideOutPromise = Promise.resolve();
+      if (slideTarget && slideDir !== 0) {
+        slideTarget.style.willChange = 'transform, opacity';
+        slideTarget.style.transition = 'transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease';
+        slideTarget.style.transform = `${fn}(${slideDir > 0 ? '100%' : '-100%'})`;
+        slideTarget.style.opacity = '0';
+        slideOutPromise = new Promise(resolve => setTimeout(resolve, 195));
+      }
+
+      const [resp] = await Promise.all([fetch(fetchUrl), slideOutPromise]);
       if (!resp.ok) throw new Error('Fetch failed: ' + resp.status);
       const htmlText = await resp.text();
       const doc = new DOMParser().parseFromString(htmlText, 'text/html');
@@ -1488,22 +1515,38 @@ document.addEventListener('DOMContentLoaded', () => {
       // 5. Rebuild song content in place
       buildSongContent();
 
+      // 5b. Smooth slide-in from the opposite side
+      if (slideTarget && slideDir !== 0) {
+        const enterOffset = slideAxis === 'y' ? '32%' : '42%';
+        slideTarget.style.transition = 'none';
+        slideTarget.style.transform = `${fn}(${slideDir > 0 ? '-' + enterOffset : enterOffset})`;
+        slideTarget.style.opacity = '0';
+        void slideTarget.offsetWidth;
+        slideTarget.style.transition = 'transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease';
+        slideTarget.style.transform = `${fn}(0)`;
+        slideTarget.style.opacity = '1';
+        setTimeout(() => resetSlideStyles(slideTarget), 280);
+      }
+
       // 6. Ensure pedal focus is maintained
       ensurePedalFocus();
     } catch (err) {
+      resetSlideStyles(slideTarget);
       console.warn('In-place navigation fallback to href:', err);
       window.location.href = url;
+    } finally {
+      isNavigatingSong = false;
     }
   }
 
-  function goToNextSong() {
+  function goToNextSong(axis = 'x') {
     if (!nextSongUrl) return;
-    navigateToSong(nextSongUrl);
+    navigateToSong(nextSongUrl, axis === 'y' ? -1 : 1, axis);
   }
 
-  function goToPrevSong() {
+  function goToPrevSong(axis = 'x') {
     if (!prevSongUrl) return;
-    navigateToSong(prevSongUrl);
+    navigateToSong(prevSongUrl, axis === 'y' ? 1 : -1, axis);
   }
 
   window.addEventListener('popstate', (e) => {
@@ -1541,6 +1584,11 @@ document.addEventListener('DOMContentLoaded', () => {
   let touchStartY = 0;
   let touchStartTime = 0;
   let isSwipeGesture = false;
+  let swipeAxis = null; // 'x' | 'y' | null
+  let canSwipeTrack = false;
+  let touchStartedAtTop = false;
+  let touchStartedAtBottom = false;
+  let isVerticalEdgeDrag = false;
 
   // ── Screen Tap / Click to Toggle Auto-Scroll ──
   let touchStartPos = { x: 0, y: 0 };
@@ -1553,6 +1601,19 @@ document.addEventListener('DOMContentLoaded', () => {
       touchStartPos = { x: e.touches[0].clientX, y: e.touches[0].clientY };
       touchMovedDistance = 0;
       touchStartTime = performance.now();
+      swipeAxis = null;
+      isVerticalEdgeDrag = false;
+
+      const docHeight = document.documentElement.scrollHeight;
+      touchStartedAtTop = window.scrollY <= 8;
+      touchStartedAtBottom = (window.innerHeight + window.scrollY) >= docHeight - 12;
+
+      const blocked =
+        isNavigatingSong ||
+        !document.body.classList.contains('show-song') ||
+        Boolean(document.querySelector('.show-menu-overlay.open, .settings-modal-overlay.active, .chord-modal-overlay.open')) ||
+        Boolean(e.target && e.target.closest('button, a, input, select, .show-menu-trigger, .speed-btn, .speed-badge'));
+      canSwipeTrack = !blocked && Boolean(nextSongUrl || prevSongUrl);
     }
   }, { passive: true, capture: true });
 
@@ -1561,6 +1622,36 @@ document.addEventListener('DOMContentLoaded', () => {
       const dx = e.touches[0].clientX - touchStartPos.x;
       const dy = e.touches[0].clientY - touchStartPos.y;
       touchMovedDistance = Math.hypot(dx, dy);
+
+      if (!canSwipeTrack) return;
+      if (!swipeAxis && (Math.abs(dx) > 10 || Math.abs(dy) > 10)) {
+        swipeAxis = Math.abs(dx) > Math.abs(dy) * 1.15 ? 'x' : 'y';
+      }
+
+      if (swipeAxis === 'x') {
+        const target = getSlideTarget();
+        if (target) {
+          target.style.willChange = 'transform, opacity';
+          target.style.transition = 'none';
+          target.style.transform = `translateX(${dx}px)`;
+          const fade = Math.max(0.45, 1 - Math.abs(dx) / (window.innerWidth * 1.25));
+          target.style.opacity = String(fade);
+        }
+      } else if (swipeAxis === 'y') {
+        const pullingUpAtBottom = dy < -12 && touchStartedAtBottom && Boolean(nextSongUrl);
+        const pullingDownAtTop = dy > 12 && touchStartedAtTop && Boolean(prevSongUrl);
+        if (pullingUpAtBottom || pullingDownAtTop) {
+          isVerticalEdgeDrag = true;
+          const target = getSlideTarget();
+          if (target) {
+            target.style.willChange = 'transform, opacity';
+            target.style.transition = 'none';
+            target.style.transform = `translateY(${Math.round(dy * 0.45)}px)`;
+            const fade = Math.max(0.5, 1 - Math.abs(dy) / (window.innerHeight * 1.2));
+            target.style.opacity = String(fade);
+          }
+        }
+      }
     }
   }, { passive: true, capture: true });
 
@@ -1612,18 +1703,49 @@ document.addEventListener('DOMContentLoaded', () => {
       if (e.target && e.target.closest('button, a, input, select, .show-menu-trigger, .speed-btn, .speed-badge')) return;
 
       // Block click after any significant gesture (vertical scroll flick or horizontal swipe)
-      const isSignificantMove = (absDx >= 50 || absDy >= 30) && dt < 700;
+      const isSignificantMove = (absDx >= 30 || absDy >= 30) && dt < 700;
       if (isSignificantMove) {
         isSwipeGesture = true;
         setTimeout(() => { isSwipeGesture = false; }, 400);
       }
 
+      const wasHorizontalDrag = canSwipeTrack && swipeAxis === 'x';
+      const wasVerticalEdge = isVerticalEdgeDrag;
+      canSwipeTrack = false;
+      swipeAxis = null;
+      isVerticalEdgeDrag = false;
+
       // Horizontal swipe: navigate between songs (swipe right = next song, swipe left = prev song)
-      if (absDx >= 50 && absDx > absDy && dt < 700) {
+      const shouldNavigateX = (absDx >= 55 && absDx > absDy && dt < 700) || (wasHorizontalDrag && absDx >= window.innerWidth * 0.26);
+      if (shouldNavigateX) {
         if (dx > 0 && nextSongUrl) {
-          goToNextSong();
+          goToNextSong('x');
+          return;
         } else if (dx < 0 && prevSongUrl) {
-          goToPrevSong();
+          goToPrevSong('x');
+          return;
+        }
+      }
+
+      // Vertical edge swipe: swipe up at bottom = next song, swipe down at top = prev song
+      if (wasVerticalEdge && absDy >= 70 && absDy > absDx) {
+        if (dy < 0 && touchStartedAtBottom && nextSongUrl) {
+          goToNextSong('y');
+          return;
+        } else if (dy > 0 && touchStartedAtTop && prevSongUrl) {
+          goToPrevSong('y');
+          return;
+        }
+      }
+
+      // If user started dragging horizontally or at vertical edge but released early, smoothly spring back
+      if (wasHorizontalDrag || wasVerticalEdge) {
+        const target = getSlideTarget();
+        if (target) {
+          target.style.transition = 'transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease';
+          target.style.transform = wasVerticalEdge ? 'translateY(0)' : 'translateX(0)';
+          target.style.opacity = '1';
+          setTimeout(() => resetSlideStyles(target), 240);
         }
       }
     }
