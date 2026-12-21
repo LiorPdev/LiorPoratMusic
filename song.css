@@ -693,11 +693,9 @@ body.show-song .scroll-pause-marker {
   user-select: none;
 }
 
-.show-menu-trigger .show-song-num {
-  font-size: 30px;
-  font-weight: 900;
+.show-menu-trigger .show-menu-gear {
+  font-size: 26px;
   line-height: 1;
-  font-family: inherit;
   color: #ff3344;
   text-shadow: 0 0 14px rgba(255, 51, 68, 0.65);
 }
@@ -730,7 +728,7 @@ body.show-song .scroll-pause-marker {
   animation: showMenuBlinkRed 2s infinite ease-in-out;
 }
 
-.show-menu-trigger.scrolling .show-song-num {
+.show-menu-trigger.scrolling .show-menu-gear {
   color: #ff2244;
   text-shadow: 0 0 18px rgba(255, 34, 68, 0.95);
 }
@@ -817,6 +815,12 @@ body.show-song .scroll-pause-marker {
 .show-menu-close-btn:hover {
   background: rgba(255, 255, 255, 0.25);
   transform: scale(1.08);
+}
+
+.show-menu-chords-btn.active {
+  background: rgba(255, 230, 0, 0.18);
+  color: #FFE600;
+  box-shadow: 0 0 12px rgba(255, 230, 0, 0.35);
 }
 
 .show-menu-section {

@@ -47,9 +47,9 @@
     rel="stylesheet" />
 
   <link rel="stylesheet" href="../styles.css?v=2.0.2" />
-  <link rel="stylesheet" href="../song.css?v=2.0.41" />
+  <link rel="stylesheet" href="../song.css?v=2.0.47" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
-  <link rel="stylesheet" href="show.css?v=2.0.41" />
+  <link rel="stylesheet" href="show.css?v=2.0.48" />
 </head>
 
 <body>
@@ -57,16 +57,20 @@
     <div class="topbar-inner">
       <div class="title-group">
         <button id="showTunerBtn" class="settings-btn tuner-btn" aria-label="כיוון גיטרה" title="כיוון גיטרה">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M9 3v7a3 3 0 0 0 6 0V3"/>
-            <path d="M12 13v8"/>
-            <circle cx="12" cy="21" r="1" fill="currentColor"/>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 3v7a3 3 0 0 0 6 0V3" />
+            <path d="M12 13v8" />
+            <circle cx="12" cy="21" r="1" fill="currentColor" />
           </svg>
         </button>
-        <button id="showSettingsBtn" class="settings-btn" aria-label="הגדרות צבעי הופעה" title="הגדרות צבעי הופעה">
+        <button id="showSettingsBtn" class="settings-btn" aria-label="הגדרות צבעים" title="הגדרות צבעים">
           <i class="fa-solid fa-palette"></i>
         </button>
-        <h2 class="songs-title">הופעה</h2>
+        <button id="showChordsModeBtn" class="settings-btn chords-mode-btn" aria-label="מצב אקורדים לנגנים"
+          title="מצב אקורדים לנגנים" aria-pressed="false">
+          <i class="fa-solid fa-music"></i>
+        </button>
       </div>
       <a href="../index.html" class="close-btn" aria-label="חזרה"><i class="fa-solid fa-xmark"></i></a>
     </div>
@@ -74,8 +78,44 @@
   <main class="songs" id="songs"></main>
   <main class="wrap" id="songView"></main>
 
+  <script>
+    // Restore saved show mode (lyrics vs chords) from localStorage
+    (function initShowChordsMode() {
+      let isChords = false;
+      try {
+        isChords = localStorage.getItem('show_chords_mode') === '1';
+      } catch (e) { }
+      window.SHOW_CHORDS_MODE = isChords;
+
+      const btn = document.getElementById('showChordsModeBtn');
+      const syncBtn = () => {
+        if (!btn) return;
+        btn.classList.toggle('active', Boolean(window.SHOW_CHORDS_MODE));
+        btn.setAttribute('aria-pressed', window.SHOW_CHORDS_MODE ? 'true' : 'false');
+        btn.title = window.SHOW_CHORDS_MODE ? 'מצב אקורדים פעיל (לחץ למצב מילים)' : 'מצב מילים פעיל (לחץ למצב אקורדים)';
+      };
+      syncBtn();
+
+      if (btn) {
+        btn.addEventListener('click', () => {
+          window.SHOW_CHORDS_MODE = !window.SHOW_CHORDS_MODE;
+          try {
+            localStorage.setItem('show_chords_mode', window.SHOW_CHORDS_MODE ? '1' : '0');
+          } catch (e) { }
+          syncBtn();
+          const toast = document.getElementById('saveToast');
+          if (toast) {
+            toast.textContent = window.SHOW_CHORDS_MODE ? 'מצב אקורדים לנגנים' : 'מצב מילים לזמר';
+            toast.classList.add('show');
+            clearTimeout(window.__modeToastTimer);
+            window.__modeToastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+          }
+        });
+      }
+    })();
+  </script>
   <script src="../songsData.js?v=2.0.27"></script>
-  <script src="../songPage.js?v=2.0.41"></script>
+  <script src="../songPage.js?v=2.0.47"></script>
   <script>
     const songs = typeof getShowSongs === 'function' ? getShowSongs() : [];
 
@@ -236,7 +276,7 @@
   <div id="colorSettingsModal" class="settings-modal-overlay" aria-hidden="true">
     <div class="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
       <div class="modal-header">
-        <h3 id="settingsModalTitle"><i class="fa-solid fa-palette"></i> צבעי במה להופעה</h3>
+        <h3 id="settingsModalTitle"><i class="fa-solid fa-palette"></i> הגדרת צבעים</h3>
         <button id="closeSettingsModal" class="modal-close-btn" aria-label="סגור">&times;</button>
       </div>
 
@@ -345,7 +385,7 @@
 
       <div class="modal-footer">
         <button type="button" id="resetColorsBtn" class="btn-reset">איפוס לברירת מחדל</button>
-        <button type="button" id="saveColorsBtn" class="btn-save">שמור הגדרות</button>
+        <button type="button" id="saveColorsBtn" class="btn-save">שמירה</button>
       </div>
     </div>
   </div>
@@ -472,8 +512,10 @@
         localStorage.setItem('stage_colors', JSON.stringify(stageColors));
       } catch (e) { }
       closeColorModal();
+      saveToast.textContent = 'הגדרות הצבעים נשמרו בהצלחה!';
       saveToast.classList.add('show');
-      setTimeout(() => saveToast.classList.remove('show'), 2400);
+      clearTimeout(window.__modeToastTimer);
+      window.__modeToastTimer = setTimeout(() => saveToast.classList.remove('show'), 2400);
     });
 
     // Reset Defaults

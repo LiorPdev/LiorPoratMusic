@@ -97,26 +97,31 @@ body.show-song #songView {
   line-height: 1 !important;
 }
 
-.close-btn {
+#showListTopbar .close-btn {
   width: 38px;
   height: 38px;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.6);
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
   color: #ffffff;
   display: flex;
   align-items: center;
   justify-content: center;
   text-decoration: none;
-  font-size: 20px;
+  font-size: 22px;
   line-height: 1;
   opacity: 0.85;
-  transition: opacity 0.2s, transform 0.2s, border-color 0.2s;
+  transition: opacity 0.2s, transform 0.2s;
 }
 
-.close-btn:hover {
+#showListTopbar .close-btn:hover {
   opacity: 1;
-  border-color: #ffffff;
-  transform: scale(1.1);
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  transform: scale(1.12);
 }
 
 .visually-hidden {
@@ -273,6 +278,12 @@ body.show-song #songView {
 .settings-btn:hover {
   opacity: 1;
   transform: scale(1.12);
+}
+
+.chords-mode-btn.active {
+  color: #FFE600;
+  opacity: 1;
+  filter: drop-shadow(0 0 8px rgba(255, 230, 0, 0.65));
 }
 
 /* ── Settings Modal ── */

@@ -77,10 +77,7 @@ document.addEventListener('DOMContentLoaded', () => {
       cfg.hideFooter ||
       (window.location.pathname.replace(/\\/g, '/').toLowerCase().includes('/show/') && urlParams.has('song'))
     );
-    const isShowChords = Boolean(
-      window.SHOW_CHORDS_MODE ||
-      window.location.pathname.replace(/\\/g, '/').toLowerCase().endsWith('/show/chords.html')
-    );
+    const isShowChords = Boolean(window.SHOW_CHORDS_MODE);
     if (isShow) {
       document.body.classList.add('show-song');
       document.body.classList.toggle('show-chords-mode', isShowChords);
@@ -827,21 +824,20 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       const songNumber = idx !== -1 ? (idx + 1) : '';
 
-      // ── Single Floating Menu Trigger Button with Song Number ──
+      // ── Single Floating Menu Trigger Button (Settings Gear) ──
       const menuTrigger = document.createElement('button');
       showMenuTrigger = menuTrigger;
       menuTrigger.className = 'show-menu-trigger';
-      menuTrigger.setAttribute('aria-label', songNumber ? `שיר ${songNumber} - תפריט מופע` : 'תפריט מופע');
-      menuTrigger.title = songNumber ? `שיר ${songNumber} - פתח תפריט` : 'תפריט מופע';
-      menuTrigger.innerHTML = songNumber ? `<span class="show-song-num">${songNumber}</span>` : '<i class="fa-solid fa-bars"></i>';
+      menuTrigger.setAttribute('aria-label', 'הגדרות מופע');
+      menuTrigger.title = 'הגדרות מופע';
+      menuTrigger.innerHTML = '<i class="fa-solid fa-gear show-menu-gear"></i>';
       document.body.prepend(menuTrigger);
 
       // ── Fixed Top-Left Red Exit Button (X) to Return to Songs List ──
       const isInsideShowPath = window.location.pathname.replace(/\\/g, '/').toLowerCase().includes('/show/');
-      const showListHref = isShowChords ? 'chords.html' : './';
       const exitBtn = document.createElement('a');
       showExitBtn = exitBtn;
-      exitBtn.href = isInsideShowPath ? showListHref : '../show/index.html';
+      exitBtn.href = isInsideShowPath ? './' : '../show/index.html';
       exitBtn.className = 'show-exit-btn';
       exitBtn.setAttribute('aria-label', 'חזרה לרשימת השירים');
       exitBtn.title = 'חזרה לרשימת השירים';
@@ -874,13 +870,43 @@ document.addEventListener('DOMContentLoaded', () => {
       songTitleEl.className = 'show-menu-song-title';
       songTitleEl.textContent = (songNumber ? `${songNumber}. ` : '') + title;
 
+      const menuActions = document.createElement('div');
+      menuActions.style.cssText = 'display:flex;align-items:center;gap:10px;flex-shrink:0;';
+
+      let songChordsActive = isShowChords;
+      const menuChordsBtn = document.createElement('button');
+      menuChordsBtn.type = 'button';
+      menuChordsBtn.className = 'show-menu-close-btn show-menu-chords-btn' + (songChordsActive ? ' active' : '');
+      menuChordsBtn.setAttribute('aria-label', 'החלף תצוגת אקורדים לשיר זה');
+      menuChordsBtn.setAttribute('aria-pressed', songChordsActive ? 'true' : 'false');
+      menuChordsBtn.title = 'החלף תצוגת אקורדים לשיר זה בלבד';
+      menuChordsBtn.innerHTML = '<i class="fa-solid fa-music"></i>';
+      menuChordsBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        songChordsActive = !songChordsActive;
+        if (scrollRafId) stopScroll();
+        activeKeyframes = null;
+        document.body.classList.toggle('show-chords-mode', songChordsActive);
+        const nextText = songChordsActive
+          ? (showChordsText || chordsText || showText || lyricsText)
+          : (showText || lyricsText || chordsText);
+        if (nextText) {
+          pre.innerHTML = highlightChords(nextText);
+        }
+        if (isAutoFont) fitSongFontSize();
+        menuChordsBtn.classList.toggle('active', songChordsActive);
+        menuChordsBtn.setAttribute('aria-pressed', songChordsActive ? 'true' : 'false');
+      });
+
       const menuCloseBtn = document.createElement('button');
       menuCloseBtn.className = 'show-menu-close-btn';
       menuCloseBtn.setAttribute('aria-label', 'סגור תפריט');
       menuCloseBtn.innerHTML = '<i class="fa-solid fa-xmark"></i>';
 
+      menuActions.appendChild(menuChordsBtn);
+      menuActions.appendChild(menuCloseBtn);
       menuHeader.appendChild(songTitleEl);
-      menuHeader.appendChild(menuCloseBtn);
+      menuHeader.appendChild(menuActions);
       menuCard.appendChild(menuHeader);
 
       // ── Section 1: Speed controls (Minus / Reset-100% / Plus) ──
@@ -963,7 +989,7 @@ document.addEventListener('DOMContentLoaded', () => {
       // Return to show songs list
       const isInsideShow = window.location.pathname.replace(/\\/g, '/').toLowerCase().includes('/show/');
       const listBtn = document.createElement('a');
-      listBtn.href = isInsideShow ? showListHref : '../show/index.html';
+      listBtn.href = isInsideShow ? './' : '../show/index.html';
       listBtn.className = 'show-menu-list-btn';
       listBtn.innerHTML = '<i class="fa-solid fa-list-ul"></i> <span>רשימת השירים</span>';
       listBtn.addEventListener('click', (e) => {
