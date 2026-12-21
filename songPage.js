@@ -1399,6 +1399,27 @@ document.addEventListener('DOMContentLoaded', () => {
   } // end buildSongContent
 
   let isNavigatingSong = false;
+  const songHtmlCache = new Map();
+
+  function resolveSongFetchUrl(url) {
+    const urlObj = new URL(url, window.location.href);
+    const isShowContext = window.location.pathname.replace(/\\/g, '/').toLowerCase().includes('/show/');
+    if (isShowContext && urlObj.searchParams.has('song')) {
+      const slug = urlObj.searchParams.get('song');
+      return `../content/${encodeURIComponent(slug)}.html`;
+    }
+    return url;
+  }
+
+  function preloadSongUrl(url) {
+    if (!url) return;
+    const fetchUrl = resolveSongFetchUrl(url);
+    if (songHtmlCache.has(fetchUrl)) return;
+    fetch(fetchUrl)
+      .then(r => (r.ok ? r.text() : null))
+      .then(html => { if (html) songHtmlCache.set(fetchUrl, html); })
+      .catch(() => { });
+  }
 
   function getSlideTarget() {
     return document.getElementById('songView') || document.querySelector('main.wrap');
@@ -1424,28 +1445,30 @@ document.addEventListener('DOMContentLoaded', () => {
       if (typeof stopScroll === 'function') stopScroll();
       if (typeof cleanupYtPlayer === 'function') cleanupYtPlayer();
 
-      const urlObj = new URL(url, window.location.href);
       const isShowContext = window.location.pathname.replace(/\\/g, '/').toLowerCase().includes('/show/');
-      let fetchUrl = url;
+      const fetchUrl = resolveSongFetchUrl(url);
 
-      if (isShowContext && urlObj.searchParams.has('song')) {
-        const slug = urlObj.searchParams.get('song');
-        fetchUrl = `../content/${encodeURIComponent(slug)}.html`;
-      }
-
-      // Slide current song out smoothly in parallel with fetching next/prev song
+      // Slide current song out smoothly in parallel with fetching next/prev song (touch swipes only)
       let slideOutPromise = Promise.resolve();
       if (slideTarget && slideDir !== 0) {
         slideTarget.style.willChange = 'transform, opacity';
-        slideTarget.style.transition = 'transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease';
+        slideTarget.style.transition = 'transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.14s ease';
         slideTarget.style.transform = `${fn}(${slideDir > 0 ? '100%' : '-100%'})`;
         slideTarget.style.opacity = '0';
-        slideOutPromise = new Promise(resolve => setTimeout(resolve, 195));
+        slideOutPromise = new Promise(resolve => setTimeout(resolve, 155));
       }
 
-      const [resp] = await Promise.all([fetch(fetchUrl), slideOutPromise]);
-      if (!resp.ok) throw new Error('Fetch failed: ' + resp.status);
-      const htmlText = await resp.text();
+      const fetchHtmlPromise = songHtmlCache.has(fetchUrl)
+        ? Promise.resolve(songHtmlCache.get(fetchUrl))
+        : fetch(fetchUrl).then(resp => {
+            if (!resp.ok) throw new Error('Fetch failed: ' + resp.status);
+            return resp.text();
+          }).then(text => {
+            songHtmlCache.set(fetchUrl, text);
+            return text;
+          });
+
+      const [htmlText] = await Promise.all([fetchHtmlPromise, slideOutPromise]);
       const doc = new DOMParser().parseFromString(htmlText, 'text/html');
 
       // 1. Update Title and History URL
@@ -1528,8 +1551,10 @@ document.addEventListener('DOMContentLoaded', () => {
         setTimeout(() => resetSlideStyles(slideTarget), 280);
       }
 
-      // 6. Ensure pedal focus is maintained
+      // 6. Ensure pedal focus is maintained & preload adjacent songs for 0ms switching
       ensurePedalFocus();
+      preloadSongUrl(nextSongUrl);
+      preloadSongUrl(prevSongUrl);
     } catch (err) {
       resetSlideStyles(slideTarget);
       console.warn('In-place navigation fallback to href:', err);
@@ -1539,14 +1564,22 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  function goToNextSong(axis = 'x') {
+  function goToNextSong(axis = null) {
     if (!nextSongUrl) return;
-    navigateToSong(nextSongUrl, axis === 'y' ? -1 : 1, axis);
+    if (axis) {
+      navigateToSong(nextSongUrl, axis === 'y' ? -1 : 1, axis);
+    } else {
+      navigateToSong(nextSongUrl, 0);
+    }
   }
 
-  function goToPrevSong(axis = 'x') {
+  function goToPrevSong(axis = null) {
     if (!prevSongUrl) return;
-    navigateToSong(prevSongUrl, axis === 'y' ? 1 : -1, axis);
+    if (axis) {
+      navigateToSong(prevSongUrl, axis === 'y' ? 1 : -1, axis);
+    } else {
+      navigateToSong(prevSongUrl, 0);
+    }
   }
 
   window.addEventListener('popstate', (e) => {
