@@ -772,7 +772,7 @@ body.show-song .scroll-pause-marker {
   transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
   display: flex;
   flex-direction: column;
-  gap: 26px;
+  gap: 20px;
   box-sizing: border-box;
 }
 
@@ -919,8 +919,8 @@ body.show-song .scroll-pause-marker {
   align-items: center;
   justify-content: center;
   gap: 12px;
-  padding: 30px 20px;
-  min-height: 110px;
+  padding: 15px 20px;
+  min-height: 56px;
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 16px;

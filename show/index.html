@@ -47,17 +47,24 @@
     rel="stylesheet" />
 
   <link rel="stylesheet" href="../styles.css?v=2.0.2" />
-  <link rel="stylesheet" href="../song.css?v=2.0.32" />
+  <link rel="stylesheet" href="../song.css?v=2.0.41" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
-  <link rel="stylesheet" href="show.css?v=2.0.11" />
+  <link rel="stylesheet" href="show.css?v=2.0.41" />
 </head>
 
 <body>
   <div class="song-topbar" id="showListTopbar">
     <div class="topbar-inner">
       <div class="title-group">
+        <button id="showTunerBtn" class="settings-btn tuner-btn" aria-label="כיוון גיטרה" title="כיוון גיטרה">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 3v7a3 3 0 0 0 6 0V3"/>
+            <path d="M12 13v8"/>
+            <circle cx="12" cy="21" r="1" fill="currentColor"/>
+          </svg>
+        </button>
         <button id="showSettingsBtn" class="settings-btn" aria-label="הגדרות צבעי הופעה" title="הגדרות צבעי הופעה">
-          <i class="fa-solid fa-gear"></i>
+          <i class="fa-solid fa-palette"></i>
         </button>
         <h2 class="songs-title">הופעה</h2>
       </div>
@@ -68,7 +75,7 @@
   <main class="wrap" id="songView"></main>
 
   <script src="../songsData.js?v=2.0.27"></script>
-  <script src="../songPage.js?v=2.0.32"></script>
+  <script src="../songPage.js?v=2.0.41"></script>
   <script>
     const songs = typeof getShowSongs === 'function' ? getShowSongs() : [];
 
@@ -476,6 +483,7 @@
     });
 
   </script>
+  <script src="tuner.js?v=1.0.7"></script>
   <script src="../script.js?v=2.0.1"></script>
   <script>
     if ('serviceWorker' in navigator) {

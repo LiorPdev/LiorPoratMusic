@@ -272,7 +272,7 @@ body.show-song #songView {
 
 .settings-btn:hover {
   opacity: 1;
-  transform: scale(1.1) rotate(30deg);
+  transform: scale(1.12);
 }
 
 /* ── Settings Modal ── */
@@ -571,4 +571,192 @@ body.show-song #songView {
 .save-toast.show {
   opacity: 1;
   transform: translateX(-50%) translateY(0);
+}
+
+/* ── Guitar Tuner Modal ── */
+.tuner-btn:hover {
+  transform: scale(1.12);
+}
+
+.tuner-body {
+  gap: 16px;
+}
+
+.tuner-display {
+  background: #080a10;
+  border: 1.5px solid rgba(255, 255, 255, 0.14);
+  border-radius: 16px;
+  padding: 18px 16px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.tuner-display.in-tune {
+  border-color: #24FF00;
+  box-shadow: 0 0 24px rgba(36, 255, 0, 0.22);
+}
+
+.tuner-display.close-tune {
+  border-color: #FFB300;
+}
+
+.tuner-display.out-tune {
+  border-color: #FF3B4E;
+}
+
+.tuner-note {
+  font-size: 62px;
+  font-weight: 900;
+  line-height: 1;
+  color: #ffffff;
+  letter-spacing: 1px;
+  transition: color 0.15s;
+}
+
+.tuner-octave {
+  font-size: 24px;
+  font-weight: 700;
+  color: #8892b0;
+  margin-left: 2px;
+}
+
+.tuner-display.in-tune .tuner-note {
+  color: #24FF00;
+  text-shadow: 0 0 18px rgba(36, 255, 0, 0.55);
+}
+
+.tuner-display.close-tune .tuner-note {
+  color: #FFD54F;
+}
+
+.tuner-display.out-tune .tuner-note {
+  color: #FF5263;
+}
+
+.tuner-freq {
+  font-size: 13px;
+  font-weight: 600;
+  color: #8892b0;
+  letter-spacing: 0.5px;
+  margin-bottom: 6px;
+}
+
+.tuner-meter {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tuner-meter-track {
+  position: relative;
+  width: 100%;
+  height: 22px;
+  border-radius: 11px;
+  background: #141925;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.tuner-meter-center-zone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 46%;
+  width: 8%;
+  background: rgba(36, 255, 0, 0.18);
+  border-left: 1px solid rgba(36, 255, 0, 0.35);
+  border-right: 1px solid rgba(36, 255, 0, 0.35);
+}
+
+.tuner-meter-tick {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  width: 2px;
+  background: rgba(255, 255, 255, 0.18);
+  transform: translateX(-50%);
+}
+
+.tuner-meter-tick.tick-l2 { left: 15%; }
+.tuner-meter-tick.tick-l1 { left: 32%; }
+.tuner-meter-tick.tick-c  { left: 50%; top: 0; bottom: 0; background: rgba(36, 255, 0, 0.7); }
+.tuner-meter-tick.tick-r1 { left: 68%; }
+.tuner-meter-tick.tick-r2 { left: 85%; }
+
+.tuner-needle {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 50%;
+  width: 6px;
+  border-radius: 3px;
+  background: #ffffff;
+  transform: translateX(-50%);
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+  transition: left 0.08s linear, background 0.15s;
+}
+
+.tuner-display.in-tune .tuner-needle {
+  background: #24FF00;
+  box-shadow: 0 0 14px rgba(36, 255, 0, 0.95);
+}
+
+.tuner-display.close-tune .tuner-needle {
+  background: #FFD54F;
+}
+
+.tuner-display.out-tune .tuner-needle {
+  background: #FF5263;
+}
+
+.tuner-meter-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 600;
+  color: #8892b0;
+  padding: 0 4px;
+}
+
+.tuner-status {
+  margin-top: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #e2e8f0;
+  text-align: center;
+  min-height: 20px;
+}
+
+.tuner-display.in-tune .tuner-status {
+  color: #24FF00;
+}
+
+/* Compact inline tuner inside song menu */
+.tuner-display.tuner-inline {
+  padding: 12px 14px 10px;
+  gap: 8px;
+}
+
+.tuner-inline-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 12px;
+}
+
+.tuner-display.tuner-inline .tuner-note {
+  font-size: 32px;
+}
+
+.tuner-display.tuner-inline .tuner-octave {
+  font-size: 16px;
+}
+
+.tuner-display.tuner-inline .tuner-freq {
+  font-size: 15px;
+  margin-bottom: 0;
 }

@@ -908,14 +908,22 @@ document.addEventListener('DOMContentLoaded', () => {
       menuCard.appendChild(speedSection);
 
       // ── Section 2: Song Navigation (Next / Prev) ──
+      let inlineTunerSlot = null;
+
       // Toggle menu
       const openMenu = () => {
         menuOverlay.classList.add('open');
         document.body.classList.add('show-menu-opened');
+        if (inlineTunerSlot && typeof window.mountInlineTuner === 'function') {
+          window.mountInlineTuner(inlineTunerSlot);
+        }
       };
       const closeMenu = () => {
         menuOverlay.classList.remove('open');
         document.body.classList.remove('show-menu-opened');
+        if (typeof window.unmountInlineTuner === 'function') {
+          window.unmountInlineTuner();
+        }
       };
 
       if (idx !== -1) {
@@ -969,6 +977,13 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       });
       menuCard.appendChild(listBtn);
+
+      // Compact live guitar tuner directly below songs list button
+      if (typeof window.mountInlineTuner === 'function') {
+        inlineTunerSlot = document.createElement('div');
+        inlineTunerSlot.className = 'show-menu-tuner-slot';
+        menuCard.appendChild(inlineTunerSlot);
+      }
 
       menuOverlay.appendChild(menuCard);
       document.body.appendChild(menuOverlay);
