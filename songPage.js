@@ -806,13 +806,13 @@ document.addEventListener('DOMContentLoaded', () => {
       const beatMs = Math.max(250, Math.min(1500, Math.round(60000 / bpm)));
       const steps = ['3', '2', '1'];
 
-      // Sync metronome pendulum phase with the 3-2-1-GO count-in
+      // Sync Tap-Tempo LED ring phase with the 3-2-1-GO count-in
       if (showMenuTrigger) {
-        const arm = showMenuTrigger.querySelector('.show-metronome-arm');
-        if (arm) {
-          arm.style.animation = 'none';
-          void arm.offsetWidth;
-          arm.style.animation = '';
+        const tapRing = showMenuTrigger.querySelector('.show-tap-ring');
+        if (tapRing) {
+          tapRing.style.animation = 'none';
+          void tapRing.offsetWidth;
+          tapRing.style.animation = '';
         }
       }
 
@@ -915,10 +915,10 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       const songNumber = idx !== -1 ? (idx + 1) : '';
 
-      // ── Single Floating Menu Trigger Button (Live Tempo Metronome) ──
+      // ── Single Floating Menu Trigger Button (Settings Gear + Tap-Tempo LED Ring) ──
       const menuTrigger = document.createElement('button');
       showMenuTrigger = menuTrigger;
-      menuTrigger.className = 'show-menu-trigger pre-start';
+      menuTrigger.className = 'show-menu-trigger';
       const songTempo = (cfg && typeof cfg.tempo === 'number' && cfg.tempo > 0) ? cfg.tempo : 0;
       if (songTempo > 0) {
         menuTrigger.classList.add('has-tempo');
@@ -927,16 +927,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       menuTrigger.setAttribute('aria-label', 'הגדרות מופע');
       menuTrigger.title = songTempo > 0 ? `הגדרות מופע (${songTempo} BPM)` : 'הגדרות מופע';
-      menuTrigger.innerHTML = `
-        <svg class="show-metronome-svg" viewBox="0 0 40 40" width="72" height="72" fill="none" aria-hidden="true">
-          <path class="show-metronome-body" d="M14 9h12l6.2 24.5a2.2 2.2 0 0 1-2.14 2.75H9.94a2.2 2.2 0 0 1-2.14-2.75L14 9Z" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" />
-          <line class="show-metronome-base" x1="11" y1="30" x2="29" y2="30" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
-          <g class="show-metronome-arm">
-            <line x1="20" y1="30" x2="20" y2="3" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" />
-            <rect x="15.8" y="8.5" width="8.4" height="5.6" rx="1.6" fill="currentColor" />
-            <circle cx="20" cy="30" r="3" fill="currentColor" />
-          </g>
-        </svg>`;
+      menuTrigger.innerHTML = '<span class="show-tap-ring" aria-hidden="true"></span><i class="fa-solid fa-gear show-menu-gear" aria-hidden="true"></i>';
       document.body.prepend(menuTrigger);
 
       // ── Fixed Top-Left Red Exit Button (X) to Return to Songs List ──
@@ -1373,7 +1364,6 @@ document.addEventListener('DOMContentLoaded', () => {
       cancelAutoNext();
       removeGoBanner();
       songHasStarted = true;
-      if (showMenuTrigger) showMenuTrigger.classList.remove('pre-start');
 
       activeKeyframes = getKeyframes();
 

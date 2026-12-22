@@ -677,102 +677,77 @@ body.show-song .scroll-pause-marker {
 
 .show-menu-trigger {
   position: fixed;
-  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
-  left: calc(16px + env(safe-area-inset-left, 0px));
+  bottom: calc(26px + env(safe-area-inset-bottom, 0px));
+  left: calc(20px + env(safe-area-inset-left, 0px));
   z-index: 1000;
-  width: 78px;
-  height: 78px;
+  width: 58px;
+  height: 58px;
   padding: 0;
-  border-radius: 0;
-  background: transparent;
-  border: none;
+  border-radius: 50%;
+  background: rgba(18, 21, 30, 0.88);
+  border: 1.5px solid rgba(255, 255, 255, 0.16);
   color: #ffffff;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transform-origin: bottom left;
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
-  opacity: 0.5;
-  box-shadow: none;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.72);
   user-select: none;
 }
 
-.show-menu-trigger.pre-start {
-  transform: scale(2.4);
+.show-menu-trigger .show-menu-gear {
+  font-size: 24px;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.78);
+  transition: color 0.2s ease;
 }
 
-.show-menu-trigger.pre-start:hover {
-  transform: scale(2.5);
+.show-tap-ring {
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.7), inset 0 0 8px rgba(255, 255, 255, 0.25);
+  pointer-events: none;
+  opacity: 0;
 }
 
-@media (max-width: 480px) {
-  .show-menu-trigger.pre-start {
-    transform: scale(2.1);
-  }
-
-  .show-menu-trigger.pre-start:hover {
-    transform: scale(2.2);
-  }
-}
-
-.show-metronome-svg {
-  display: block;
-  width: 72px;
-  height: 72px;
-  overflow: visible;
-  filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.95));
-}
-
-.show-metronome-body {
-  color: #ffffff;
-}
-
-.show-metronome-base {
-  color: rgba(255, 255, 255, 0.72);
-}
-
-.show-metronome-arm {
-  color: #ffffff;
-  transform-origin: 20px 30px;
-  filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.5));
-}
-
-@keyframes metronomeSwing {
+@keyframes tapTempoLed {
   0%,
+  36% {
+    opacity: 1;
+  }
+
+  37%,
   100% {
-    transform: rotate(-42deg);
-  }
-
-  50% {
-    transform: rotate(42deg);
+    opacity: 0;
   }
 }
 
-.show-menu-trigger.has-tempo .show-metronome-arm {
-  animation: metronomeSwing var(--metronome-cycle, 1.2s) ease-in-out infinite;
-}
-
-.show-menu-trigger:hover,
-.show-menu-trigger.scrolling {
-  opacity: 1;
+.show-menu-trigger.has-tempo .show-tap-ring {
+  animation: tapTempoLed var(--metronome-beat, 0.6s) steps(1, end) infinite;
 }
 
 .show-menu-trigger:hover {
-  transform: scale(1.08);
+  transform: scale(1.07);
+  background: rgba(30, 35, 50, 0.94);
+  border-color: rgba(255, 255, 255, 0.35);
 }
 
-.show-menu-trigger.scrolling .show-metronome-body {
+.show-menu-trigger:hover .show-menu-gear {
+  color: #ffffff;
+}
+
+.show-menu-trigger.scrolling .show-menu-gear {
   color: #FFE600;
 }
 
-.show-menu-trigger.scrolling .show-metronome-base {
-  color: rgba(255, 230, 0, 0.78);
-}
-
-.show-menu-trigger.scrolling .show-metronome-arm {
-  color: #FFE600;
-  filter: drop-shadow(0 0 10px rgba(255, 230, 0, 0.85));
+.show-menu-trigger.scrolling .show-tap-ring {
+  border-color: #FFE600;
+  box-shadow: 0 0 14px rgba(255, 230, 0, 0.85), inset 0 0 8px rgba(255, 230, 0, 0.3);
 }
 
 /* ── Show Mode Popup Modal & Drawer ── */
