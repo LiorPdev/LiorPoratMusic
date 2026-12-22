@@ -5,7 +5,7 @@
   const SONGS = [
     { name: "אי אפשר", slug: "impossible", genre: "רוק", bpm: 89 },
     { name: "אין כבר דרך חזרה", slug: "no-turning-back", genre: "רוק", bpm: 92 },
-    { name: "אני בוחר", slug: "choose", genre: "גרוב", bpm: 123 },
+    { name: "אני בוחר", slug: "boher", genre: "גרוב", bpm: 123 },
     { name: "אסיר 1376", slug: "1376", genre: "שקט", bpm: 123, inShow: true },
     { name: "בארץ דמיונית", slug: "land", genre: "שקט", bpm: 81 },
     { name: "בוקר טוב לך שמש", slug: "sun", genre: "רוק", bpm: 103 },
@@ -17,15 +17,15 @@
     { name: "בפינת החדר", slug: "room", genre: "שקט", bpm: 85 },
     { name: "בשורה תחתונה (קלישאות)", showName: "קלישאות", slug: "cliches", genre: "גרוב", bpm: 136 },
     { name: "גרשון רוזנצוויג", slug: "gershon", genre: "גרוב", bpm: 100 },
-    { name: "דמייני שאת בסרט", slug: "imagine", genre: "גרוב", bpm: 98 },
+    { name: "דמייני שאת בסרט", slug: "damyeni", genre: "גרוב", bpm: 98 },
     { name: "הביתה לחזור", slug: "home", genre: "גרוב", bpm: 96 },
     { name: "הדברים הפשוטים שבחיים", slug: "simple", genre: "שקט", bpm: 156 },
-    { name: "הוא ידע", slug: "he", genre: "בלוז", bpm: 127 },
-    { name: "היא זרה לי", slug: "stranger", genre: "שקט", bpm: 73 },
-    { name: "היא לא מוצאת", slug: "find", genre: "בלוז", bpm: 76, inShow: true },
+    { name: "הוא ידע", slug: "hu-yada", genre: "בלוז", bpm: 127 },
+    { name: "היא זרה לי", slug: "zara", genre: "שקט", bpm: 73 },
+    { name: "היא לא מוצאת", slug: "motzet", genre: "בלוז", bpm: 76, inShow: true },
     { name: "הים נחצה לשניים", slug: "sea", genre: "רוק", bpm: 92, inShow: true },
     { name: "הכל מושלם", slug: "perfect", genre: "רוק", bpm: 82 },
-    { name: "המוזרה הזאת", slug: "girl", genre: "שקט", bpm: 190 },
+    { name: "המוזרה הזאת", slug: "muzara", genre: "שקט", bpm: 190 },
     { name: "הצעירות הללו", slug: "girls", genre: "רוק", bpm: 85 },
     { name: "הרשימה", slug: "list", genre: "שקט", bpm: 144, inShow: true },
     { name: "טלי שוב ממתינה", slug: "tali", genre: "גרוב", bpm: 999 },
@@ -33,16 +33,16 @@
     { name: "כמו שני מגדלים", slug: "towers", genre: "שקט", bpm: 130 },
     { name: "לאון השען", slug: "leon", genre: "בלוז", bpm: 71, inShow: true },
     { name: "להיות ישראלי", slug: "israeli", genre: "רוק", bpm: 96, inShow: true },
-    { name: "לו ראית אותי הערב", slug: "saw-me", genre: "רוק", bpm: 115 },
+    { name: "לו ראית אותי הערב", slug: "rait", genre: "רוק", bpm: 115 },
     { name: "מדריך געגוע", slug: "gaagua", genre: "שקט", bpm: 68, inShow: true },
-    { name: "מה נשמע הבוקר", slug: "morning", genre: "בלוז", bpm: 129 },
-    { name: "מה עוד צריך לקרות", slug: "what-else", genre: "רוק", bpm: 75 },
+    { name: "מה נשמע הבוקר", slug: "ma-nishma", genre: "בלוז", bpm: 129 },
+    { name: "מה עוד צריך לקרות", slug: "ma-od", genre: "רוק", bpm: 75 },
     { name: "מחשבות", slug: "thoughts", genre: "שקט", bpm: 75 },
     { name: "מילה שלו, מילה שלה", slug: "word", genre: "בלוז" },
-    { name: "נוסע", slug: "traveler", genre: "רוק", bpm: 62 },
+    { name: "נוסע", slug: "nosea", genre: "רוק", bpm: 62 },
     { name: "נחתכתי בגילוח", slug: "shaving", genre: "גרוב", bpm: 98 },
-    { name: "ניפגש שוב בקרוב", slug: "see-you", genre: "גרוב", bpm: 191 },
-    { name: "נמאס לי", slug: "fed-up", genre: "בלוז", bpm: 167 },
+    { name: "ניפגש שוב בקרוב", slug: "nipagesh", genre: "גרוב", bpm: 191 },
+    { name: "נמאס לי", slug: "nimas", genre: "בלוז", bpm: 167 },
     { name: "עשרים דקות לתשע", slug: "20-9", genre: "בלוז", bpm: 70 },
     { name: "צוף לעמק האסור", slug: "valley", genre: "רוק", bpm: 88 },
     { name: "קונספירציה", slug: "conspiracy", genre: "בלוז", bpm: 75 },
@@ -54,13 +54,13 @@
     { name: "תנו לי שקט", slug: "quiet", genre: "שקט", bpm: 87 },
     { name: "תנסו להשתחרר", slug: "let-go", genre: "רוק", bpm: 129 },
     { name: "תקוע באדום", slug: "red", genre: "שקט", bpm: 64, inShow: true },
-    { name: "תקשיב אחי", slug: "brother", genre: "שקט", bpm: 148 },
+    { name: "תקשיב אחי", slug: "takshiv", genre: "שקט", bpm: 148 },
 
     // שירי קאבר למופע (לא נכתבו ע"י ליאור)
     { name: "בדד", slug: "badad", inShow: true, isCover: true },
-    { name: "לוח וגיר", slug: "board", inShow: true, isCover: true },
+    { name: "לוח וגיר", slug: "mora", inShow: true, isCover: true },
     { name: "ערב אבוד", slug: "erev", inShow: true, isCover: true },
-    { name: "צל עץ תמר", slug: "tree", inShow: true, isCover: true },
+    { name: "צל עץ תמר", slug: "zel", inShow: true, isCover: true },
     { name: "שלל שרב", slug: "sharav", isCover: true }
   ];
 
@@ -74,11 +74,11 @@
     "erev",      // 6. ערב אבוד
     "gaagua",    // 7. מדריך געגוע
     "leon",      // 8. לאון השען
-    "tree",      // 9. צל עץ תמר
+    "zel",       // 9. צל עץ תמר
     "red",       // 10. תקוע באדום
-    "find",      // 11. היא לא מוצאת
+    "motzet",    // 11. היא לא מוצאת
     "sea",       // 12. הים נחצה לשניים
-    "board",     // 13. לוח וגיר
+    "mora",      // 13. לוח וגיר
     "deceased",  // 14. בלוז לנפטר
     "1376",      // 15. אסיר 1376
     "list"       // 16. הרשימה
