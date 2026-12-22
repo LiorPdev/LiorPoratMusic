@@ -691,10 +691,29 @@ body.show-song .scroll-pause-marker {
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: transform 0.2s ease, opacity 0.2s ease;
+  transform-origin: bottom left;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
   opacity: 0.5;
   box-shadow: none;
   user-select: none;
+}
+
+.show-menu-trigger.pre-start {
+  transform: scale(2.4);
+}
+
+.show-menu-trigger.pre-start:hover {
+  transform: scale(2.5);
+}
+
+@media (max-width: 480px) {
+  .show-menu-trigger.pre-start {
+    transform: scale(2.1);
+  }
+
+  .show-menu-trigger.pre-start:hover {
+    transform: scale(2.2);
+  }
 }
 
 .show-metronome-svg {

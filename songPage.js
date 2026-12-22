@@ -918,7 +918,7 @@ document.addEventListener('DOMContentLoaded', () => {
       // ── Single Floating Menu Trigger Button (Live Tempo Metronome) ──
       const menuTrigger = document.createElement('button');
       showMenuTrigger = menuTrigger;
-      menuTrigger.className = 'show-menu-trigger';
+      menuTrigger.className = 'show-menu-trigger pre-start';
       const songTempo = (cfg && typeof cfg.tempo === 'number' && cfg.tempo > 0) ? cfg.tempo : 0;
       if (songTempo > 0) {
         menuTrigger.classList.add('has-tempo');
@@ -1373,6 +1373,7 @@ document.addEventListener('DOMContentLoaded', () => {
       cancelAutoNext();
       removeGoBanner();
       songHasStarted = true;
+      if (showMenuTrigger) showMenuTrigger.classList.remove('pre-start');
 
       activeKeyframes = getKeyframes();
 
