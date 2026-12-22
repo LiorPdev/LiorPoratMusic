@@ -23,7 +23,7 @@
     { name: "הוא ידע", slug: "hu-yada", genre: "בלוז", bpm: 127 },
     { name: "היא זרה לי", slug: "zara", genre: "שקט", bpm: 73 },
     { name: "היא לא מוצאת", slug: "motzet", genre: "בלוז", bpm: 76, inShow: true },
-    { name: "הים נחצה לשניים", slug: "sea", genre: "רוק", bpm: 92, inShow: true },
+    { name: "הים נחצה לשניים", slug: "yam", genre: "רוק", bpm: 92, inShow: true },
     { name: "הכל מושלם", slug: "perfect", genre: "רוק", bpm: 82 },
     { name: "המוזרה הזאת", slug: "muzara", genre: "שקט", bpm: 190 },
     { name: "הצעירות הללו", slug: "girls", genre: "רוק", bpm: 85 },
@@ -77,7 +77,7 @@
     "zel",       // 9. צל עץ תמר
     "red",       // 10. תקוע באדום
     "motzet",    // 11. היא לא מוצאת
-    "sea",       // 12. הים נחצה לשניים
+    "yam",       // 12. הים נחצה לשניים
     "mora",      // 13. לוח וגיר
     "deceased",  // 14. בלוז לנפטר
     "1376",      // 15. אסיר 1376

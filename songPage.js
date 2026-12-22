@@ -202,6 +202,7 @@ document.addEventListener('DOMContentLoaded', () => {
           ? line.replace(/^(\t{2,}|\t {4,}| {4,}\t| {6,})/, '')
           : (isChorus ? line.replace(/^(\t| {2,})/, '') : line);
         const isChordsOnly = /\[[^\]]+\]/.test(displayLine) && !/[\u0590-\u05FF]/.test(displayLine);
+        const hasDotSeparatedChords = /\]\s*\.\s*\[/.test(displayLine);
 
         let formatted = displayLine
           .replace(/&/g, '&amp;')
@@ -209,6 +210,16 @@ document.addEventListener('DOMContentLoaded', () => {
           .replace(/>/g, '&gt;')
           .replace(/\[(.*?)\]/g, '<b class="chord" dir="ltr">[$1]</b>')
           .replace(/♫/g, '<span class="scroll-pause-marker">♫</span>');
+
+        if (hasDotSeparatedChords) {
+          formatted = formatted.replace(
+            /(<b class="chord" dir="ltr">\[.*?\]<\/b>(?:\s*\.\s*<b class="chord" dir="ltr">\[.*?\]<\/b>)+)/g,
+            (seq) => {
+              const cleaned = seq.replace(/<\/b>\s*\.\s*<b/g, '</b>\u200F<b');
+              return `<span dir="rtl">${cleaned}</span>`;
+            }
+          );
+        }
 
         const secToAttach = pendingSeconds !== null ? pendingSeconds : lineSeconds;
         if (secToAttach !== null) {
@@ -218,7 +229,9 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         if (isChordsOnly) {
-          formatted = `<span class="chords-line" dir="ltr">${formatted}</span>`;
+          formatted = hasDotSeparatedChords
+            ? `<span class="chords-line rtl-chords" dir="rtl">${formatted}</span>`
+            : `<span class="chords-line" dir="ltr">${formatted}</span>`;
         }
 
         if (!line.trim()) {
@@ -254,7 +267,7 @@ document.addEventListener('DOMContentLoaded', () => {
       let prevWasBlock = false;
       for (let i = 0; i < resultLines.length; i++) {
         const lineContent = resultLines[i];
-        const isBlock = lineContent.includes('class="chords-line"') || lineContent.includes('class="empty-line"');
+        const isBlock = lineContent.includes('class="chords-line') || lineContent.includes('class="empty-line"');
 
         if (i > 0) {
           if (!prevWasBlock && !isBlock) {

@@ -286,6 +286,11 @@ body.show-song .chord:hover {
   font-family: Consolas, monospace;
 }
 
+.chords-line.rtl-chords {
+  direction: rtl;
+  text-align: right;
+}
+
 .empty-line {
   display: block;
   height: 0.9em;
