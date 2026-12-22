@@ -810,6 +810,7 @@ document.addEventListener('DOMContentLoaded', () => {
           kEl.className = 'show-karaoke-countdown';
           document.body.appendChild(kEl);
         }
+        kEl.classList.remove('is-stop');
         kEl.classList.toggle('is-go', isGo);
         kEl.textContent = text;
         kEl.style.animation = 'none';
@@ -837,6 +838,31 @@ document.addEventListener('DOMContentLoaded', () => {
       };
 
       runStep();
+    }
+
+    function showStopBanner() {
+      if (!isShow) return;
+      removeGoBanner();
+
+      const durationMs = 750;
+      let kEl = document.querySelector('.show-karaoke-countdown');
+      if (!kEl) {
+        kEl = document.createElement('div');
+        kEl.className = 'show-karaoke-countdown';
+        document.body.appendChild(kEl);
+      }
+      kEl.classList.remove('is-go');
+      kEl.classList.add('is-stop');
+      kEl.textContent = 'STOP';
+      kEl.style.animation = 'none';
+      void kEl.offsetWidth;
+      kEl.style.animation = `karaokeStop ${durationMs}ms ease-out forwards`;
+
+      goFadeTimeout = setTimeout(() => {
+        goFadeTimeout = null;
+        const el = document.querySelector('.show-karaoke-countdown');
+        if (el) el.remove();
+      }, durationMs);
     }
 
     function onSongComplete() {
@@ -889,13 +915,13 @@ document.addEventListener('DOMContentLoaded', () => {
       menuTrigger.setAttribute('aria-label', 'הגדרות מופע');
       menuTrigger.title = songTempo > 0 ? `הגדרות מופע (${songTempo} BPM)` : 'הגדרות מופע';
       menuTrigger.innerHTML = `
-        <svg class="show-metronome-svg" viewBox="0 0 36 36" width="34" height="34" fill="none" aria-hidden="true">
-          <path class="show-metronome-body" d="M13 6h10l5.5 23.5a2 2 0 0 1-1.95 2.5H9.45a2 2 0 0 1-1.95-2.5L13 6Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
-          <line class="show-metronome-base" x1="10.5" y1="26" x2="25.5" y2="26" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+        <svg class="show-metronome-svg" viewBox="0 0 40 40" width="72" height="72" fill="none" aria-hidden="true">
+          <path class="show-metronome-body" d="M14 9h12l6.2 24.5a2.2 2.2 0 0 1-2.14 2.75H9.94a2.2 2.2 0 0 1-2.14-2.75L14 9Z" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" />
+          <line class="show-metronome-base" x1="11" y1="30" x2="29" y2="30" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
           <g class="show-metronome-arm">
-            <line x1="18" y1="26" x2="18" y2="7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
-            <rect x="15.2" y="12" width="5.6" height="4.2" rx="1.2" fill="currentColor" />
-            <circle cx="18" cy="26" r="2.2" fill="currentColor" />
+            <line x1="20" y1="30" x2="20" y2="3" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" />
+            <rect x="15.8" y="8.5" width="8.4" height="5.6" rx="1.6" fill="currentColor" />
+            <circle cx="20" cy="30" r="3" fill="currentColor" />
           </g>
         </svg>`;
       document.body.prepend(menuTrigger);
@@ -1491,13 +1517,15 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     handleUserToggleScroll = function () {
+      const wasCountingDown = Boolean(goTimeout);
       cancelAutoNext();
 
       if (scrollRafId) {
         stopScroll();
-      } else if (goTimeout) {
+        if (isShow) showStopBanner();
+      } else if (wasCountingDown) {
         removeGoBanner();
-        startScroll();
+        if (isShow) showStopBanner();
       } else if (isShow && !songHasStarted && window.scrollY <= 40) {
         showGoBanner();
       } else {
@@ -2124,8 +2152,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const { isSpace, isEnter, isPageDown, isPageUp, isDown, isUp, isLeft, isRight } = isPedalKey(e);
 
-    // Space (or PageDown / DownArrow): Start and stop auto-scroll
-    if (isSpace || isPageDown || isDown) {
+    // Space (or PageDown): Start and stop auto-scroll
+    if (isSpace || isPageDown) {
       e.preventDefault();
       e.stopPropagation();
       if (e.stopImmediatePropagation) e.stopImmediatePropagation();
@@ -2159,7 +2187,7 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    if (isPageUp || isUp) {
+    if (isPageUp) {
       e.preventDefault();
       e.stopPropagation();
       if (e.stopImmediatePropagation) e.stopImmediatePropagation();
@@ -2233,8 +2261,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const keyCode = e.keyCode || e.which || 0;
     logDebug('keyup', `key="${key}" code="${code}" which=${keyCode}`);
 
-    const { isSpace, isEnter, isPageDown, isDown } = isPedalKey(e);
-    if (isSpace || isEnter || isPageDown || isDown) {
+    const { isSpace, isEnter, isPageDown } = isPedalKey(e);
+    if (isSpace || isEnter || isPageDown) {
       const active = document.activeElement;
       if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.isContentEditable) && active !== pedalFocusSink) {
         return;

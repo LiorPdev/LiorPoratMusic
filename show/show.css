@@ -812,7 +812,11 @@ body.show-song #songView {
 
 /* ── Help Guide Modal ── */
 .help-modal {
-  max-width: 520px;
+  max-width: 540px;
+}
+
+.help-modal .modal-header h3 {
+  font-size: 22px;
 }
 
 .help-modal-body {
@@ -823,14 +827,14 @@ body.show-song #songView {
   background: rgba(255, 255, 255, 0.035);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 14px;
-  padding: 12px 14px;
+  padding: 14px 16px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 
 .help-section-title {
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 800;
   color: #FFE600;
   display: flex;
@@ -840,19 +844,19 @@ body.show-song #songView {
 
 .help-section p {
   margin: 0;
-  font-size: 14px;
+  font-size: 16.5px;
   line-height: 1.55;
   color: #d8dee9;
 }
 
 .help-section ul {
   margin: 0;
-  padding: 0 18px 0 0;
+  padding: 0 20px 0 0;
   display: flex;
   flex-direction: column;
-  gap: 5px;
-  font-size: 14px;
-  line-height: 1.5;
+  gap: 6px;
+  font-size: 16.5px;
+  line-height: 1.55;
   color: #d8dee9;
 }
 
@@ -866,7 +870,7 @@ body.show-song #songView {
   padding: 1px 6px;
   border-radius: 5px;
   font-family: Consolas, monospace;
-  font-size: 13px;
+  font-size: 15px;
   direction: ltr;
   display: inline-block;
 }
