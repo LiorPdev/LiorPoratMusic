@@ -44,6 +44,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let nextSongUrl = null;
   let prevSongUrl = null;
   let goTimeout = null;
+  let goFadeTimeout = null;
   let songHasStarted = false;
   let scrollRafId = null;
   let activeKeyframes = null;
@@ -77,10 +78,13 @@ document.addEventListener('DOMContentLoaded', () => {
       cfg.hideFooter ||
       (window.location.pathname.replace(/\\/g, '/').toLowerCase().includes('/show/') && urlParams.has('song'))
     );
-    const isShowChords = Boolean(window.SHOW_CHORDS_MODE);
+    const initialViewMode = (window.SHOW_VIEW_MODE === 'chords' || window.SHOW_VIEW_MODE === 'bass')
+      ? window.SHOW_VIEW_MODE
+      : 'vocals';
+    const isBandViewMode = (mode) => mode === 'chords' || mode === 'bass';
     if (isShow) {
       document.body.classList.add('show-song');
-      document.body.classList.toggle('show-chords-mode', isShowChords);
+      document.body.classList.toggle('show-chords-mode', isBandViewMode(initialViewMode));
       try {
         const saved = JSON.parse(localStorage.getItem('stage_colors') || '{}');
         if (saved.verse) document.documentElement.style.setProperty('--show-text-color', saved.verse);
@@ -138,19 +142,29 @@ document.addEventListener('DOMContentLoaded', () => {
     spanTitle.textContent = title;
     h1.appendChild(spanTitle);
 
-    // Read 4 distinct parts: 1. lyrics (clean), 2. chords, 3. show (singer stage), 4. show-chords (band stage)
+    // Read 5 distinct parts: 1. lyrics (clean), 2. chords, 3. show (vocals), 4. show-chords (band), 5. show-bass (bass)
     const lyricsNode = document.getElementById('lyrics');
     const chordsNode = document.getElementById('chords');
     const showNode = document.getElementById('show');
     const showChordsNode = document.getElementById('show-chords');
+    const showBassNode = document.getElementById('show-bass');
     let lyricsText = lyricsNode ? lyricsNode.textContent.trim() : '';
     let chordsText = chordsNode ? chordsNode.textContent.trim() : '';
     let showText = showNode ? showNode.textContent.trim() : '';
     let showChordsText = showChordsNode ? showChordsNode.textContent.trim() : '';
+    let showBassText = showBassNode ? showBassNode.textContent.trim() : '';
 
-    const activeShowText = isShowChords
-      ? (showChordsText || chordsText || showText || lyricsText)
-      : (showText || (cfg.mode === 'chords' ? chordsText : (lyricsText || chordsText)));
+    const getShowTextForMode = (mode) => {
+      if (mode === 'bass') {
+        return showBassText || showChordsText || chordsText || showText || lyricsText;
+      }
+      if (mode === 'chords') {
+        return showChordsText || chordsText || showText || lyricsText;
+      }
+      return showText || (cfg.mode === 'chords' ? chordsText : (lyricsText || chordsText));
+    };
+
+    const activeShowText = getShowTextForMode(initialViewMode);
 
     const highlightChords = (text) => {
       const rawLines = text.split('\n');
@@ -751,6 +765,7 @@ document.addEventListener('DOMContentLoaded', () => {
     nextSongUrl = null;
     prevSongUrl = null;
     goTimeout = null;
+    goFadeTimeout = null;
     songHasStarted = false;
     let showMenuTrigger = null;
     let showExitBtn = null;
@@ -759,6 +774,10 @@ document.addEventListener('DOMContentLoaded', () => {
       if (goTimeout) {
         clearTimeout(goTimeout);
         goTimeout = null;
+      }
+      if (goFadeTimeout) {
+        clearTimeout(goFadeTimeout);
+        goFadeTimeout = null;
       }
       const kEl = document.querySelector('.show-karaoke-countdown');
       if (kEl) {
@@ -770,21 +789,54 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!isShow) return;
       removeGoBanner();
 
-      let kEl = document.querySelector('.show-karaoke-countdown');
-      if (!kEl) {
-        kEl = document.createElement('div');
-        kEl.className = 'show-karaoke-countdown';
-        document.body.appendChild(kEl);
-      }
-      kEl.textContent = 'GO';
-      kEl.style.animation = 'none';
-      void kEl.offsetWidth; // trigger reflow for animation
-      kEl.style.animation = 'karaokeGo 1s ease-out forwards';
+      const bpm = (cfg && typeof cfg.tempo === 'number' && cfg.tempo > 0) ? cfg.tempo : 100;
+      const beatMs = Math.max(250, Math.min(1500, Math.round(60000 / bpm)));
+      const steps = ['3', '2', '1'];
 
-      goTimeout = setTimeout(() => {
-        removeGoBanner();
-        startScroll();
-      }, 1000);
+      // Sync metronome pendulum phase with the 3-2-1-GO count-in
+      if (showMenuTrigger) {
+        const arm = showMenuTrigger.querySelector('.show-metronome-arm');
+        if (arm) {
+          arm.style.animation = 'none';
+          void arm.offsetWidth;
+          arm.style.animation = '';
+        }
+      }
+
+      const renderCue = (text, isGo, durationMs) => {
+        let kEl = document.querySelector('.show-karaoke-countdown');
+        if (!kEl) {
+          kEl = document.createElement('div');
+          kEl.className = 'show-karaoke-countdown';
+          document.body.appendChild(kEl);
+        }
+        kEl.classList.toggle('is-go', isGo);
+        kEl.textContent = text;
+        kEl.style.animation = 'none';
+        void kEl.offsetWidth; // trigger reflow for animation
+        kEl.style.animation = `${isGo ? 'karaokeGo' : 'karaokeBeat'} ${durationMs}ms ease-out forwards`;
+      };
+
+      let stepIdx = 0;
+      const runStep = () => {
+        if (stepIdx < steps.length) {
+          renderCue(steps[stepIdx], false, beatMs);
+          stepIdx++;
+          goTimeout = setTimeout(runStep, beatMs);
+        } else {
+          goTimeout = null;
+          startScroll();
+          const goDurationMs = Math.max(500, Math.min(beatMs, 900));
+          renderCue('GO', true, goDurationMs);
+          goFadeTimeout = setTimeout(() => {
+            goFadeTimeout = null;
+            const kEl = document.querySelector('.show-karaoke-countdown');
+            if (kEl) kEl.remove();
+          }, goDurationMs);
+        }
+      };
+
+      runStep();
     }
 
     function onSongComplete() {
@@ -824,13 +876,28 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       const songNumber = idx !== -1 ? (idx + 1) : '';
 
-      // ── Single Floating Menu Trigger Button (Settings Gear) ──
+      // ── Single Floating Menu Trigger Button (Live Tempo Metronome) ──
       const menuTrigger = document.createElement('button');
       showMenuTrigger = menuTrigger;
       menuTrigger.className = 'show-menu-trigger';
+      const songTempo = (cfg && typeof cfg.tempo === 'number' && cfg.tempo > 0) ? cfg.tempo : 0;
+      if (songTempo > 0) {
+        menuTrigger.classList.add('has-tempo');
+        menuTrigger.style.setProperty('--metronome-cycle', `${(120 / songTempo).toFixed(4)}s`);
+        menuTrigger.style.setProperty('--metronome-beat', `${(60 / songTempo).toFixed(4)}s`);
+      }
       menuTrigger.setAttribute('aria-label', 'הגדרות מופע');
-      menuTrigger.title = 'הגדרות מופע';
-      menuTrigger.innerHTML = '<i class="fa-solid fa-gear show-menu-gear"></i>';
+      menuTrigger.title = songTempo > 0 ? `הגדרות מופע (${songTempo} BPM)` : 'הגדרות מופע';
+      menuTrigger.innerHTML = `
+        <svg class="show-metronome-svg" viewBox="0 0 36 36" width="34" height="34" fill="none" aria-hidden="true">
+          <path class="show-metronome-body" d="M13 6h10l5.5 23.5a2 2 0 0 1-1.95 2.5H9.45a2 2 0 0 1-1.95-2.5L13 6Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+          <line class="show-metronome-base" x1="10.5" y1="26" x2="25.5" y2="26" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+          <g class="show-metronome-arm">
+            <line x1="18" y1="26" x2="18" y2="7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+            <rect x="15.2" y="12" width="5.6" height="4.2" rx="1.2" fill="currentColor" />
+            <circle cx="18" cy="26" r="2.2" fill="currentColor" />
+          </g>
+        </svg>`;
       document.body.prepend(menuTrigger);
 
       // ── Fixed Top-Left Red Exit Button (X) to Return to Songs List ──
@@ -873,37 +940,94 @@ document.addEventListener('DOMContentLoaded', () => {
       const menuActions = document.createElement('div');
       menuActions.style.cssText = 'display:flex;align-items:center;gap:10px;flex-shrink:0;';
 
-      let songChordsActive = isShowChords;
-      const menuChordsBtn = document.createElement('button');
-      menuChordsBtn.type = 'button';
-      menuChordsBtn.className = 'show-menu-close-btn show-menu-chords-btn' + (songChordsActive ? ' active' : '');
-      menuChordsBtn.setAttribute('aria-label', 'החלף תצוגת אקורדים לשיר זה');
-      menuChordsBtn.setAttribute('aria-pressed', songChordsActive ? 'true' : 'false');
-      menuChordsBtn.title = 'החלף תצוגת אקורדים לשיר זה בלבד';
-      menuChordsBtn.innerHTML = '<i class="fa-solid fa-music"></i>';
-      menuChordsBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        songChordsActive = !songChordsActive;
-        if (scrollRafId) stopScroll();
-        activeKeyframes = null;
-        document.body.classList.toggle('show-chords-mode', songChordsActive);
-        const nextText = songChordsActive
-          ? (showChordsText || chordsText || showText || lyricsText)
-          : (showText || lyricsText || chordsText);
-        if (nextText) {
-          pre.innerHTML = highlightChords(nextText);
-        }
-        if (isAutoFont) fitSongFontSize();
-        menuChordsBtn.classList.toggle('active', songChordsActive);
-        menuChordsBtn.setAttribute('aria-pressed', songChordsActive ? 'true' : 'false');
+      let songViewMode = initialViewMode;
+      const viewWrap = document.createElement('div');
+      viewWrap.className = 'show-menu-view-wrap';
+
+      const menuViewBtn = document.createElement('button');
+      menuViewBtn.type = 'button';
+      menuViewBtn.className = 'show-menu-close-btn show-menu-chords-btn' + (songViewMode !== 'vocals' ? ' active' : '');
+      menuViewBtn.setAttribute('aria-label', 'בחר תצוגה לשיר זה');
+      menuViewBtn.setAttribute('aria-haspopup', 'menu');
+      menuViewBtn.setAttribute('aria-expanded', 'false');
+      menuViewBtn.title = 'בחר תצוגה לשיר זה בלבד';
+      menuViewBtn.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
+
+      const viewDropdown = document.createElement('div');
+      viewDropdown.className = 'show-menu-view-dropdown';
+      viewDropdown.setAttribute('role', 'menu');
+      viewDropdown.setAttribute('aria-hidden', 'true');
+
+      const songViewModes = [
+        { key: 'vocals', label: 'שירה' },
+        { key: 'chords', label: 'אקורדים' },
+        { key: 'bass', label: 'באס' }
+      ];
+
+      const syncSongViewDropdown = () => {
+        menuViewBtn.classList.toggle('active', songViewMode !== 'vocals');
+        viewDropdown.querySelectorAll('.show-menu-view-opt').forEach(opt => {
+          const isSel = opt.dataset.mode === songViewMode;
+          opt.classList.toggle('selected', isSel);
+          opt.setAttribute('aria-checked', isSel ? 'true' : 'false');
+        });
+      };
+
+      const closeViewDropdown = () => {
+        viewDropdown.classList.remove('open');
+        viewDropdown.setAttribute('aria-hidden', 'true');
+        menuViewBtn.setAttribute('aria-expanded', 'false');
+      };
+
+      songViewModes.forEach(({ key, label }) => {
+        const opt = document.createElement('button');
+        opt.type = 'button';
+        opt.className = 'show-menu-view-opt';
+        opt.dataset.mode = key;
+        opt.setAttribute('role', 'menuitemradio');
+        opt.innerHTML = `<span>${label}</span><i class="fa-solid fa-check show-menu-view-check"></i>`;
+        opt.addEventListener('click', (e) => {
+          e.stopPropagation();
+          songViewMode = key;
+          if (scrollRafId) stopScroll();
+          activeKeyframes = null;
+          document.body.classList.toggle('show-chords-mode', isBandViewMode(songViewMode));
+          const nextText = getShowTextForMode(songViewMode);
+          if (nextText) {
+            pre.innerHTML = highlightChords(nextText);
+          }
+          if (isAutoFont) fitSongFontSize();
+          syncSongViewDropdown();
+          closeViewDropdown();
+        });
+        viewDropdown.appendChild(opt);
       });
+
+      syncSongViewDropdown();
+
+      menuViewBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const willOpen = !viewDropdown.classList.contains('open');
+        viewDropdown.classList.toggle('open', willOpen);
+        viewDropdown.setAttribute('aria-hidden', willOpen ? 'false' : 'true');
+        menuViewBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      });
+
+      menuCard.addEventListener('click', (e) => {
+        if (viewDropdown.classList.contains('open') && !e.target.closest('.show-menu-view-wrap')) {
+          closeViewDropdown();
+        }
+      });
+
+      viewWrap.appendChild(menuViewBtn);
+      viewWrap.appendChild(viewDropdown);
 
       const menuCloseBtn = document.createElement('button');
       menuCloseBtn.className = 'show-menu-close-btn';
       menuCloseBtn.setAttribute('aria-label', 'סגור תפריט');
       menuCloseBtn.innerHTML = '<i class="fa-solid fa-xmark"></i>';
 
-      menuActions.appendChild(menuChordsBtn);
+      menuActions.appendChild(viewWrap);
       menuActions.appendChild(menuCloseBtn);
       menuHeader.appendChild(songTitleEl);
       menuHeader.appendChild(menuActions);
@@ -1387,9 +1511,9 @@ document.addEventListener('DOMContentLoaded', () => {
       if (activeKeyframes && activeKeyframes.length > 0) {
         const lastKf = activeKeyframes[activeKeyframes.length - 1];
         const maxBonus = Math.max(0, lastKf.seconds - currentElapsedSec);
-        nudgeBonusRemaining = Math.min(maxBonus, nudgeBonusRemaining + 2.5);
+        nudgeBonusRemaining = Math.min(maxBonus, nudgeBonusRemaining + 5);
       } else {
-        nudgeScrollPxRemaining += 140;
+        nudgeScrollPxRemaining += 280;
       }
     };
 
@@ -1493,15 +1617,17 @@ document.addEventListener('DOMContentLoaded', () => {
       });
       window.SONG = newConfig;
 
-      // 3. Extract lyrics, chords, show, and show-chords scripts
+      // 3. Extract lyrics, chords, show, show-chords, and show-bass scripts
       const newLyrics = doc.getElementById('lyrics');
       const newChords = doc.getElementById('chords');
       const newShow = doc.getElementById('show');
       const newShowChords = doc.getElementById('show-chords');
+      const newShowBass = doc.getElementById('show-bass');
       let curLyrics = document.getElementById('lyrics');
       let curChords = document.getElementById('chords');
       let curShow = document.getElementById('show');
       let curShowChords = document.getElementById('show-chords');
+      let curShowBass = document.getElementById('show-bass');
       const mainWrap = document.querySelector('main.wrap') || document.body;
       if (!curLyrics) {
         curLyrics = document.createElement('script');
@@ -1527,10 +1653,17 @@ document.addEventListener('DOMContentLoaded', () => {
         curShowChords.id = 'show-chords';
         mainWrap.appendChild(curShowChords);
       }
+      if (!curShowBass) {
+        curShowBass = document.createElement('script');
+        curShowBass.type = 'text/plain';
+        curShowBass.id = 'show-bass';
+        mainWrap.appendChild(curShowBass);
+      }
       curLyrics.textContent = newLyrics ? newLyrics.textContent : '';
       curChords.textContent = newChords ? newChords.textContent : '';
       curShow.textContent = newShow ? newShow.textContent : '';
       curShowChords.textContent = newShowChords ? newShowChords.textContent : '';
+      curShowBass.textContent = newShowBass ? newShowBass.textContent : '';
 
       // 4. Scroll to top
       window.scrollTo(0, 0);

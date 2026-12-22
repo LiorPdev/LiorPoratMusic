@@ -47,9 +47,9 @@
     rel="stylesheet" />
 
   <link rel="stylesheet" href="../styles.css?v=2.0.2" />
-  <link rel="stylesheet" href="../song.css?v=2.0.47" />
+  <link rel="stylesheet" href="../song.css?v=2.0.61" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
-  <link rel="stylesheet" href="show.css?v=2.0.50" />
+  <link rel="stylesheet" href="show.css?v=2.0.56" />
 </head>
 
 <body>
@@ -67,210 +67,40 @@
         <button id="showSettingsBtn" class="settings-btn" aria-label="הגדרות צבעים" title="הגדרות צבעים">
           <i class="fa-solid fa-palette"></i>
         </button>
-        <button id="showChordsModeBtn" class="settings-btn chords-mode-btn" aria-label="מצב אקורדים לנגנים"
-          title="מצב אקורדים לנגנים" aria-pressed="false">
-          <i class="fa-solid fa-music"></i>
+        <div class="view-mode-wrap">
+          <button id="showViewModeBtn" class="settings-btn view-mode-btn" aria-label="מצב תצוגה" title="מצב תצוגה"
+            aria-haspopup="menu" aria-expanded="false">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+          </button>
+          <div id="showViewModeMenu" class="view-mode-dropdown" role="menu" aria-hidden="true">
+            <button type="button" class="view-mode-option" data-mode="vocals" role="menuitemradio">
+              <span>שירה</span>
+              <i class="fa-solid fa-check view-mode-check"></i>
+            </button>
+            <button type="button" class="view-mode-option" data-mode="chords" role="menuitemradio">
+              <span>אקורדים</span>
+              <i class="fa-solid fa-check view-mode-check"></i>
+            </button>
+            <button type="button" class="view-mode-option" data-mode="bass" role="menuitemradio">
+              <span>באס</span>
+              <i class="fa-solid fa-check view-mode-check"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="topbar-left-actions">
+        <button id="showHelpBtn" class="settings-btn" aria-label="עזרה והוראות שימוש" title="עזרה והוראות שימוש">
+          <i class="fa-regular fa-circle-question"></i>
         </button>
       </div>
-      <a href="../index.html" class="close-btn" aria-label="חזרה"><i class="fa-solid fa-xmark"></i></a>
     </div>
   </div>
   <main class="songs" id="songs"></main>
   <main class="wrap" id="songView"></main>
-
-  <script>
-    // Restore saved show mode (lyrics vs chords) from localStorage
-    (function initShowChordsMode() {
-      let isChords = false;
-      try {
-        isChords = localStorage.getItem('show_chords_mode') === '1';
-      } catch (e) { }
-      window.SHOW_CHORDS_MODE = isChords;
-
-      const btn = document.getElementById('showChordsModeBtn');
-      const syncBtn = () => {
-        if (!btn) return;
-        btn.classList.toggle('active', Boolean(window.SHOW_CHORDS_MODE));
-        btn.setAttribute('aria-pressed', window.SHOW_CHORDS_MODE ? 'true' : 'false');
-        btn.title = window.SHOW_CHORDS_MODE ? 'מצב אקורדים פעיל (לחץ למצב מילים)' : 'מצב מילים פעיל (לחץ למצב אקורדים)';
-      };
-      syncBtn();
-
-      if (btn) {
-        btn.addEventListener('click', () => {
-          window.SHOW_CHORDS_MODE = !window.SHOW_CHORDS_MODE;
-          try {
-            localStorage.setItem('show_chords_mode', window.SHOW_CHORDS_MODE ? '1' : '0');
-          } catch (e) { }
-          syncBtn();
-          const toast = document.getElementById('saveToast');
-          if (toast) {
-            toast.textContent = window.SHOW_CHORDS_MODE ? 'מצב אקורדים לנגנים' : 'מצב מילים לזמר';
-            toast.classList.add('show');
-            clearTimeout(window.__modeToastTimer);
-            window.__modeToastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
-          }
-        });
-      }
-    })();
-  </script>
-  <script src="../songsData.js?v=2.0.27"></script>
-  <script src="../songPage.js?v=2.0.51"></script>
-  <script>
-    const songs = typeof getShowSongs === 'function' ? getShowSongs() : [];
-
-    const el = document.getElementById('songs');
-
-    songs.forEach(song => {
-      const row = document.createElement('div');
-      row.className = 'song-item';
-
-      const a = document.createElement('a');
-      const songSlug = song.slug || song.file;
-      a.href = `?song=${encodeURIComponent(songSlug)}`;
-
-      a.addEventListener('click', (e) => {
-        e.preventDefault();
-        openShowSong(songSlug);
-      });
-
-      const img = document.createElement('img');
-      img.src = `../Media/songs/${song.name}.webp`;
-      img.alt = song.name;
-      img.className = 'song-thumb';
-      img.onerror = function () {
-        const placeholder = document.createElement('div');
-        placeholder.className = 'song-thumb song-thumb-placeholder';
-        placeholder.setAttribute('aria-hidden', 'true');
-        placeholder.textContent = '🎵';
-        if (this.parentNode) {
-          this.parentNode.replaceChild(placeholder, this);
-        }
-      };
-
-      const spanName = document.createElement('span');
-      spanName.className = 'song-name';
-      spanName.textContent = song.name;
-
-      a.appendChild(img);
-      a.appendChild(spanName);
-      row.appendChild(a);
-      el.appendChild(row);
-    });
-
-    async function openShowSong(songSlug, pushHistory = true) {
-      if (!songSlug) return;
-      try {
-        if (pushHistory) {
-          history.pushState({ song: songSlug }, '', `?song=${encodeURIComponent(songSlug)}`);
-        }
-        document.body.classList.add('show-song');
-        document.documentElement.classList.add('show-song-root');
-
-        if (typeof window.navigateToSong === 'function') {
-          await window.navigateToSong(`?song=${encodeURIComponent(songSlug)}`);
-        }
-      } catch (err) {
-        console.error('Failed to open show song:', err);
-      }
-    }
-
-    function closeShowSongInPlace(pushHistory = true) {
-      if (pushHistory) {
-        history.pushState({}, '', './');
-      }
-      if (typeof window.stopScroll === 'function') window.stopScroll();
-      if (typeof window.removeGoBanner === 'function') window.removeGoBanner();
-
-      document.querySelectorAll('.show-menu-trigger, .show-exit-btn, .show-menu-overlay, .show-karaoke-countdown').forEach(n => n.remove());
-
-      const songView = document.getElementById('songView');
-      if (songView) {
-        songView.innerHTML = '';
-      }
-
-      document.body.classList.remove('show-song');
-      document.documentElement.classList.remove('show-song-root');
-
-      document.title = 'הופעה – ליאור פורת';
-      fitSongFontSize();
-    }
-    window.closeShowSongInPlace = closeShowSongInPlace;
-    window.openShowSong = openShowSong;
-
-    window.addEventListener('popstate', () => {
-      const params = new URLSearchParams(window.location.search);
-      const songSlug = params.get('song');
-      if (songSlug) {
-        openShowSong(songSlug, false);
-      } else {
-        closeShowSongInPlace(false);
-      }
-    });
-
-    // Check if initial URL has ?song=
-    const initialSongParam = new URLSearchParams(window.location.search).get('song');
-    if (initialSongParam) {
-      openShowSong(initialSongParam, false);
-    }
-
-    function fitSongFontSize() {
-      const names = document.querySelectorAll('.song-name');
-      if (!names.length) return;
-
-      const firstCard = document.querySelector('.song-item');
-      if (!firstCard) return;
-
-      const cardRect = firstCard.getBoundingClientRect();
-      const cardHeight = cardRect.height;
-      if (cardHeight <= 0) return;
-
-      // Allow 2 lines of text comfortably within card height
-      const maxAllowedByHeight = Math.floor((cardHeight * 0.82) / 2.3);
-      let minFs = 12;
-      let maxFs = Math.max(minFs, Math.min(maxAllowedByHeight, 26));
-      let bestFs = minFs;
-
-      const root = document.documentElement;
-
-      while (minFs <= maxFs) {
-        const testFs = Math.floor((minFs + maxFs) / 2);
-        root.style.setProperty('--song-font-size', `${testFs}px`);
-
-        let fits = true;
-        for (let i = 0; i < names.length; i++) {
-          const el = names[i];
-          const exceeds2Lines = el.scrollHeight > el.clientHeight + 2;
-          const exceedsCardHeight = el.scrollHeight > (cardHeight * 0.88);
-          const exceedsCardWidth = el.scrollWidth > el.clientWidth + 1;
-
-          if (exceeds2Lines || exceedsCardHeight || exceedsCardWidth) {
-            fits = false;
-            break;
-          }
-        }
-
-        if (fits) {
-          bestFs = testFs;
-          minFs = testFs + 1;
-        } else {
-          maxFs = testFs - 1;
-        }
-      }
-
-      root.style.setProperty('--song-font-size', `${bestFs}px`);
-    }
-
-    fitSongFontSize();
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(fitSongFontSize);
-    }
-    let resizeTimer;
-    window.addEventListener('resize', () => {
-      cancelAnimationFrame(resizeTimer);
-      resizeTimer = requestAnimationFrame(fitSongFontSize);
-    });
-  </script>
 
   <!-- Color Settings Modal -->
   <div id="colorSettingsModal" class="settings-modal-overlay" aria-hidden="true">
@@ -390,152 +220,92 @@
     </div>
   </div>
 
+  <!-- Help / Usage Guide Modal -->
+  <div id="showHelpModal" class="settings-modal-overlay" aria-hidden="true">
+    <div class="settings-modal help-modal" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle">
+      <div class="modal-header">
+        <h3 id="helpModalTitle"><i class="fa-regular fa-circle-question"></i> מדריך מהיר להופעה</h3>
+        <button id="closeHelpModal" class="modal-close-btn" aria-label="סגור">&times;</button>
+      </div>
+
+      <div class="modal-body help-modal-body">
+        <div class="help-section">
+          <div class="help-section-title"><i class="fa-solid fa-play"></i> הפעלה / עצירה</div>
+          <ul>
+            <li>נגיעה במסך</li>
+            <li>פדאל שמאל</li>
+          </ul>
+        </div>
+
+        <div class="help-section">
+          <div class="help-section-title"><i class="fa-solid fa-arrows-left-right"></i> מעבר בין השירים</div>
+          <ul>
+            <li>החלקה ימינה/שמאלה</li>
+            <li>פדאל ימין (כאשר השיר stopped)</li>
+          </ul>
+        </div>
+
+        <div class="help-section">
+          <div class="help-section-title"><i class="fa-solid fa-angles-down"></i> הקפצה קדימה</div>
+          <ul>
+            <li>החלקה למטה</li>
+            <li>פדאל ימין</li>
+          </ul>
+        </div>
+
+        <div class="help-section">
+          <div class="help-section-title"><i class="fa-solid fa-gear"></i> תפריט שיר ואקורדים לחיצים</div>
+          <ul>
+            <li><b>מטרונום (למטה משמאל):</b> נע לפי הטמפו של השיר, ולחיצה עליו פותחת את תפריט מהירות הגלילה (<code>+</code> / <code>-</code> / איפוס
+              <code>100%</code>), חזרה לרשימת השירים, החלפת תצוגה לשיר הנוכחי וטיונר חי מובנה.
+            </li>
+            <li><b>לחיצה על אקורד:</b> מציגה דיאגרמת גיטרה ופסנתר + השמעה של האקורד.</li>
+          </ul>
+        </div>
+
+        <div class="help-section">
+          <div class="help-section-title">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+            בחירת תצוגה (שירה / אקורדים / באס)
+          </div>
+          <p>לחיצה על העין מאפשרת בחירה בין תצוגה של מילים בלבד, אקורדים או תווים לבאס.<br>הבחירה נשמרת במכשיר.</p>
+        </div>
+
+        <div class="help-section">
+          <div class="help-section-title">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 3v7a3 3 0 0 0 6 0V3" />
+              <path d="M12 13v8" />
+              <circle cx="12" cy="21" r="1" fill="currentColor" />
+            </svg>
+            כיוון גיטרה (טיונר חי)
+          </div>
+        </div>
+
+        <div class="help-section">
+          <div class="help-section-title"><i class="fa-solid fa-palette"></i> צבעי במה</div>
+          <p>אם רוצים לשנות את צבע ברירת המחדל של הטקסטים</p>
+        </div>
+      </div>
+
+      <div class="modal-footer help-modal-footer">
+        <button type="button" id="okHelpModalBtn" class="btn-save">הבנתי</button>
+      </div>
+    </div>
+  </div>
+
   <div id="saveToast" class="save-toast">הגדרות הצבעים נשמרו בהצלחה!</div>
 
-  <script>
-    // ── Stage Colors Settings Logic ──
-    const DEFAULT_COLORS = {
-      verse: '#FFE600',
-      chorus: '#24FF00',
-      sub: '#A5B0C4',
-      chord: '#FFFFFF'
-    };
-
-    let stageColors = { ...DEFAULT_COLORS };
-
-    try {
-      const saved = JSON.parse(localStorage.getItem('stage_colors') || '{}');
-      if (saved.sub === '#FFE600') {
-        saved.sub = '#A5B0C4';
-        localStorage.setItem('stage_colors', JSON.stringify({ ...DEFAULT_COLORS, ...saved }));
-      }
-      stageColors = { ...DEFAULT_COLORS, ...saved };
-    } catch (e) { }
-
-    const colorModal = document.getElementById('colorSettingsModal');
-    const openSettingsBtn = document.getElementById('showSettingsBtn');
-    const closeSettingsBtn = document.getElementById('closeSettingsModal');
-    const saveColorsBtn = document.getElementById('saveColorsBtn');
-    const resetColorsBtn = document.getElementById('resetColorsBtn');
-    const saveToast = document.getElementById('saveToast');
-
-    const prevVerse = document.getElementById('prevVerse');
-    const prevChorus = document.getElementById('prevChorus');
-    const prevSub = document.getElementById('prevSub');
-    const prevChord = document.getElementById('prevChord');
-
-    const colorPickers = {
-      verse: document.getElementById('pickerVerse'),
-      chorus: document.getElementById('pickerChorus'),
-      sub: document.getElementById('pickerSub'),
-      chord: document.getElementById('pickerChord')
-    };
-
-    function updatePreviewScreen() {
-      if (prevVerse) prevVerse.style.color = stageColors.verse;
-      if (prevChorus) {
-        prevChorus.style.color = stageColors.chorus;
-        prevChorus.style.textShadow = `0 0 2px ${stageColors.chorus}99`;
-      }
-      if (prevSub) prevSub.style.color = stageColors.sub;
-      if (prevChord) prevChord.style.color = stageColors.chord;
-
-      ['verse', 'chorus', 'sub', 'chord'].forEach(type => {
-        const val = stageColors[type];
-        if (colorPickers[type] && val && val.startsWith('#')) {
-          colorPickers[type].value = val.length === 7 ? val : '#ffffff';
-        }
-
-        const swatches = document.querySelectorAll(`.color-swatches[data-type="${type}"] .swatch-btn`);
-        swatches.forEach(btn => {
-          if (btn.dataset.color.toLowerCase() === (val || '').toLowerCase()) {
-            btn.classList.add('selected');
-          } else {
-            btn.classList.remove('selected');
-          }
-        });
-      });
-    }
-
-    function openColorModal() {
-      try {
-        const saved = JSON.parse(localStorage.getItem('stage_colors') || '{}');
-        stageColors = { ...DEFAULT_COLORS, ...saved };
-      } catch (e) { }
-      updatePreviewScreen();
-      colorModal.classList.add('active');
-      colorModal.setAttribute('aria-hidden', 'false');
-    }
-
-    function closeColorModal() {
-      colorModal.classList.remove('active');
-      colorModal.setAttribute('aria-hidden', 'true');
-      if (typeof ensurePedalFocus === 'function') ensurePedalFocus();
-    }
-
-    if (openSettingsBtn) openSettingsBtn.addEventListener('click', openColorModal);
-    if (closeSettingsBtn) closeSettingsBtn.addEventListener('click', closeColorModal);
-
-    colorModal.addEventListener('click', (e) => {
-      if (e.target === colorModal) closeColorModal();
-    });
-
-    window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && colorModal.classList.contains('active')) {
-        closeColorModal();
-      }
-    });
-
-    // Swatch clicks
-    document.querySelectorAll('.color-swatches .swatch-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const type = btn.closest('.color-swatches').dataset.type;
-        const color = btn.dataset.color;
-        stageColors[type] = color;
-        updatePreviewScreen();
-      });
-    });
-
-    // Custom Color picker inputs
-    ['verse', 'chorus', 'sub', 'chord'].forEach(type => {
-      if (colorPickers[type]) {
-        colorPickers[type].addEventListener('input', (e) => {
-          stageColors[type] = e.target.value;
-          updatePreviewScreen();
-        });
-      }
-    });
-
-    // Save Settings
-    saveColorsBtn.addEventListener('click', () => {
-      try {
-        localStorage.setItem('stage_colors', JSON.stringify(stageColors));
-      } catch (e) { }
-      closeColorModal();
-      saveToast.textContent = 'הגדרות הצבעים נשמרו בהצלחה!';
-      saveToast.classList.add('show');
-      clearTimeout(window.__modeToastTimer);
-      window.__modeToastTimer = setTimeout(() => saveToast.classList.remove('show'), 2400);
-    });
-
-    // Reset Defaults
-    resetColorsBtn.addEventListener('click', () => {
-      stageColors = { ...DEFAULT_COLORS };
-      updatePreviewScreen();
-    });
-
-  </script>
+  <script src="../songsData.js?v=2.0.28"></script>
+  <script src="../songPage.js?v=2.0.65"></script>
+  <script src="show.js?v=1.0.0"></script>
   <script src="tuner.js?v=1.0.7"></script>
   <script src="../script.js?v=2.0.1"></script>
-  <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('../sw.js', { scope: '/' }).catch(() => {
-          navigator.serviceWorker.register('./sw.js').catch(() => { });
-        });
-      });
-    }
-  </script>
 </body>
 
 </html>

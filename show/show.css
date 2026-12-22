@@ -98,33 +98,6 @@ body.show-song #songView {
   line-height: 1 !important;
 }
 
-#showListTopbar .close-btn {
-  width: 38px;
-  height: 38px;
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  color: #ffffff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-decoration: none;
-  font-size: 22px;
-  line-height: 1;
-  opacity: 0.85;
-  transition: opacity 0.2s, transform 0.2s;
-}
-
-#showListTopbar .close-btn:hover {
-  opacity: 1;
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-  transform: scale(1.12);
-}
-
 .visually-hidden {
   display: none !important;
 }
@@ -253,10 +226,11 @@ body.show-song #songView {
 }
 
 /* ── Settings Button & Title Group ── */
-.title-group {
+.title-group,
+.topbar-left-actions {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
 }
 
 .settings-btn {
@@ -281,10 +255,73 @@ body.show-song #songView {
   transform: scale(1.12);
 }
 
-.chords-mode-btn.active {
-  color: #FFE600;
+.view-mode-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.view-mode-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 144px;
+  background: #161b28;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 14px;
+  padding: 6px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.78);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  z-index: 250;
+  opacity: 0;
+  transform: translateY(-6px) scale(0.96);
+  pointer-events: none;
+  transition: opacity 0.16s ease, transform 0.16s ease;
+}
+
+.view-mode-dropdown.open {
   opacity: 1;
-  filter: drop-shadow(0 0 8px rgba(255, 230, 0, 0.65));
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+.view-mode-option {
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-radius: 10px;
+  padding: 10px 12px;
+  color: #d8dee9;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.view-mode-option:hover {
+  background: rgba(255, 255, 255, 0.09);
+  color: #ffffff;
+}
+
+.view-mode-option.selected {
+  background: rgba(255, 230, 0, 0.14);
+  color: #FFE600;
+}
+
+.view-mode-check {
+  font-size: 13px;
+  opacity: 0;
+}
+
+.view-mode-option.selected .view-mode-check {
+  opacity: 1;
 }
 
 /* ── Settings Modal ── */
@@ -771,4 +808,69 @@ body.show-song #songView {
 .tuner-display.tuner-inline .tuner-freq {
   font-size: 15px;
   margin-bottom: 0;
+}
+
+/* ── Help Guide Modal ── */
+.help-modal {
+  max-width: 520px;
+}
+
+.help-modal-body {
+  gap: 14px;
+}
+
+.help-section {
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.help-section-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: #FFE600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.help-section p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #d8dee9;
+}
+
+.help-section ul {
+  margin: 0;
+  padding: 0 18px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #d8dee9;
+}
+
+.help-section b {
+  color: #ffffff;
+}
+
+.help-section code {
+  background: rgba(255, 255, 255, 0.1);
+  color: #FFE600;
+  padding: 1px 6px;
+  border-radius: 5px;
+  font-family: Consolas, monospace;
+  font-size: 13px;
+  direction: ltr;
+  display: inline-block;
+}
+
+.help-modal-footer {
+  justify-content: flex-end;
 }

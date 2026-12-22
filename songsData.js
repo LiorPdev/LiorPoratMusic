@@ -29,7 +29,7 @@
     { name: "הצעירות הללו", slug: "girls", genre: "רוק", bpm: 85 },
     { name: "הרשימה", slug: "list", genre: "שקט", bpm: 144, inShow: true },
     { name: "טלי שוב ממתינה", slug: "tali", genre: "גרוב", bpm: 999 },
-    { name: "כל כך לחוץ", slug: "stressed", genre: "בלוז", bpm: 165, inShow: true },
+    { name: "כל כך לחוץ", slug: "lahutz", genre: "בלוז", bpm: 165, inShow: true },
     { name: "כמו שני מגדלים", slug: "towers", genre: "שקט", bpm: 130 },
     { name: "לאון השען", slug: "leon", genre: "בלוז", bpm: 71, inShow: true },
     { name: "להיות ישראלי", slug: "israeli", genre: "רוק", bpm: 96, inShow: true },
@@ -66,7 +66,7 @@
 
   // סדר השירים בהופעה (לפי slug)
   const SHOW_ORDER = [
-    "stressed",  // 1. כל כך לחוץ
+    "lahutz",    // 1. כל כך לחוץ
     "hiloni",    // 2. בלוז לחילוני
     "badad",     // 3. בדד
     "israeli",   // 4. להיות ישראלי
